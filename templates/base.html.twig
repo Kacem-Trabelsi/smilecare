@@ -49,6 +49,11 @@
                     </a>
 
                     {% if app.user %}
+                        {% if is_granted('ROLE_SECRETAIRE') %}
+                            <a href="{{ path('secretaire_dashboard') }}" class="btn btn-outline-success">
+                                <i class="bi bi-calendar2-heart me-1"></i> Secrétariat
+                            </a>
+                        {% endif %}
                         {% if is_granted('ROLE_ADMIN') %}
                             <a href="{{ path('admin_dashboard') }}" class="btn btn-dark">
                                 <i class="bi bi-speedometer2 me-1"></i> Administration

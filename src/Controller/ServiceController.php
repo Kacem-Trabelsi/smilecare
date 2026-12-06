@@ -62,6 +62,12 @@ class ServiceController extends AbstractController
         }
 
         $rdv = new RendezVous();
+        $rdv->setService($service);
+        $rdv->setPrixTotal((string) $service->getTarif());
+        if ($this->getUser() instanceof User) {
+            $rdv->setClient($this->getUser());
+        }
+
         $rdvForm = $this->createForm(RendezVousClientType::class, $rdv);
         $rdvForm->handleRequest($request);
 
@@ -86,6 +92,8 @@ class ServiceController extends AbstractController
 
                 return $this->redirectToRoute('app_espace_client_rdv');
             }
+
+            $this->addFlash('danger', 'Veuillez corriger les erreurs dans le formulaire de réservation.');
         }
 
         $avisForm = $this->createForm(AvisType::class, new Avis(), ['is_admin' => false]);

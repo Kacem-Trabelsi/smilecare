@@ -85,6 +85,28 @@ class RendezVousRepository extends ServiceEntityRepository
     }
 
     /**
+     * Rendez-vous du jour.
+     *
+     * @return RendezVous[]
+     */
+    public function findToday(): array
+    {
+        $start = new \DateTimeImmutable('today 00:00:00');
+        $end = new \DateTimeImmutable('today 23:59:59');
+
+        return $this->createQueryBuilder('r')
+            ->leftJoin('r.client', 'c')->addSelect('c')
+            ->leftJoin('r.service', 's')->addSelect('s')
+            ->leftJoin('r.praticien', 'p')->addSelect('p')
+            ->andWhere('r.dateHeure BETWEEN :start AND :end')
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->orderBy('r.dateHeure', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Top services par nombre de réservations.
      *
      * @return array<int, array{titre: string, total: int}>

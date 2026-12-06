@@ -1,0 +1,59 @@
+{% extends 'secretaire/base_secretaire.html.twig' %}
+
+{% block title %}Encaissements & Factures — Secrétariat{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Encaissements & Factures</h1>
+    <a href="{{ path('secretaire_facture_new') }}" class="btn btn-cabinet">
+        <i class="bi bi-plus-circle me-1"></i> Émettre une facture
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Numéro</th>
+                    <th>Patient</th>
+                    <th>Rendez-vous</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                    <th class="text-end">Encaissement</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for facture in factures %}
+                    <tr>
+                        <td class="fw-semibold">{{ facture.numero }}</td>
+                        <td>{{ facture.rendezVous.client.nomComplet }}</td>
+                        <td class="small">{{ facture.rendezVous.reference }} ({{ facture.rendezVous.service.titre }})</td>
+                        <td class="fw-bold">{{ facture.montant|number_format(2, ',', ' ') }} €</td>
+                        <td><span class="badge {{ facture.statutBadgeClass }}">{{ facture.statutLabel }}</span></td>
+                        <td class="text-end">
+                            {% if facture.statut == 'impayee' %}
+                                <form method="post" action="{{ path('secretaire_facture_pay', {id: facture.id}) }}" class="d-inline-flex gap-2 align-items-center">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('sec_pay_facture_' ~ facture.id) }}">
+                                    <select name="mode_paiement" class="form-select form-select-sm" style="width: auto;">
+                                        {% for label, value in modesPaiement %}
+                                            <option value="{{ value }}">{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-success">Encaisser</button>
+                                </form>
+                            {% elseif facture.datePaiement %}
+                                <small class="text-muted">Payée ({{ facture.modePaiement }}) le {{ facture.datePaiement|date('d/m/Y') }}</small>
+                            {% else %}
+                                <span class="text-muted small">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">Aucune facture trouvée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

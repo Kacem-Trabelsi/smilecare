@@ -20,6 +20,7 @@ Application web sécurisée développée avec **Symfony 7.4 (LTS)**, **Doctrine 
 
 ## Comptes de démonstration (Fixtures)
 - **Administrateur** : `admin@smilecare.fr` / `Admin1234!`
+- **Secrétaire médicale** : `secretaire@smilecare.fr` / `Secretaire1234!`
 - **Patient** : `patient@smilecare.fr` / `Patient1234!`
 
 ## Installation & Démarrage (XAMPP)

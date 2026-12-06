@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
@@ -36,6 +37,15 @@ class UserAdminType extends AbstractType
                 'input' => 'datetime_immutable',
                 'required' => false,
             ])
+            ->add('roleType', ChoiceType::class, [
+                'label' => 'Rôle du compte',
+                'mapped' => false,
+                'choices' => [
+                    'Patient (Client)' => 'ROLE_USER',
+                    'Secrétaire médicale' => 'ROLE_SECRETAIRE',
+                ],
+                'data' => $options['current_role'],
+            ])
             ->add('plainPassword', PasswordType::class, [
                 'label' => $options['is_edit'] ? 'Nouveau mot de passe (optionnel)' : 'Mot de passe',
                 'mapped' => false,
@@ -53,6 +63,7 @@ class UserAdminType extends AbstractType
         $resolver->setDefaults([
             'data_class' => User::class,
             'is_edit' => false,
+            'current_role' => 'ROLE_USER',
         ]);
     }
 }

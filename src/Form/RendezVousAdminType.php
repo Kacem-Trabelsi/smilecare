@@ -6,6 +6,7 @@ use App\Entity\Praticien;
 use App\Entity\RendezVous;
 use App\Entity\Service;
 use App\Entity\User;
+use App\Repository\UserRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -22,6 +23,12 @@ class RendezVousAdminType extends AbstractType
         $builder
             ->add('client', EntityType::class, [
                 'class' => User::class,
+                'query_builder' => fn (UserRepository $repo) => $repo->createQueryBuilder('u')
+                    ->andWhere('u.roles NOT LIKE :adminRole')
+                    ->andWhere('u.roles NOT LIKE :secRole')
+                    ->setParameter('adminRole', '%ROLE_ADMIN%')
+                    ->setParameter('secRole', '%ROLE_SECRETAIRE%')
+                    ->orderBy('u.nom', 'ASC'),
                 'choice_label' => fn (User $u) => $u->getNomComplet() . ' (' . $u->getEmail() . ')',
                 'label' => 'Patient',
             ])

@@ -21,7 +21,7 @@ class AppFixtures extends Fixture
 
     public function load(ObjectManager $manager): void
     {
-        // 1. Utilisateurs (Admin + Patients)
+        // 1. Utilisateurs (Admin + Secrétaire + Patients)
         $admin = (new User())
             ->setEmail('admin@smilecare.fr')
             ->setPrenom('Admin')
@@ -31,6 +31,16 @@ class AppFixtures extends Fixture
             ->setIsActive(true);
         $admin->setPassword($this->passwordHasher->hashPassword($admin, 'Admin1234!'));
         $manager->persist($admin);
+
+        $secretaire = (new User())
+            ->setEmail('secretaire@smilecare.fr')
+            ->setPrenom('Inès')
+            ->setNom('Khelifi')
+            ->setTelephone('01 42 00 00 02')
+            ->setRoles(['ROLE_SECRETAIRE'])
+            ->setIsActive(true);
+        $secretaire->setPassword($this->passwordHasher->hashPassword($secretaire, 'Secretaire1234!'));
+        $manager->persist($secretaire);
 
         $patient1 = (new User())
             ->setEmail('patient@smilecare.fr')

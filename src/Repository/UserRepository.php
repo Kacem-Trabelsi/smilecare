@@ -31,14 +31,47 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     /**
+     * Liste des patients uniquement (exclut admin et secrétaire).
+     *
      * @return User[]
      */
-    public function searchClients(?string $query = null): array
+    public function searchPatients(?string $query = null): array
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->andWhere('u.roles NOT LIKE :adminRole')
+            ->andWhere('u.roles NOT LIKE :secretaireRole')
+            ->setParameter('adminRole', '%ROLE_ADMIN%')
+            ->setParameter('secretaireRole', '%ROLE_SECRETAIRE%')
+            ->orderBy('u.createdAt', 'DESC');
+
+        if ($query !== null && trim($query) !== '') {
+            $term = '%' . mb_strtolower(trim($query)) . '%';
+            $qb->andWhere('LOWER(u.nom) LIKE :term OR LOWER(u.prenom) LIKE :term OR LOWER(u.email) LIKE :term')
+               ->setParameter('term', $term);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Liste des utilisateurs gérables par l'admin (patients et secrétaires).
+     *
+     * @return User[]
+     */
+    public function searchClientsAndSecretaires(?string $query = null, ?string $roleFilter = null): array
     {
         $qb = $this->createQueryBuilder('u')
             ->andWhere('u.roles NOT LIKE :adminRole')
             ->setParameter('adminRole', '%ROLE_ADMIN%')
             ->orderBy('u.createdAt', 'DESC');
+
+        if ($roleFilter === 'ROLE_SECRETAIRE') {
+            $qb->andWhere('u.roles LIKE :secRole')
+               ->setParameter('secRole', '%ROLE_SECRETAIRE%');
+        } elseif ($roleFilter === 'ROLE_USER') {
+            $qb->andWhere('u.roles NOT LIKE :secRole')
+               ->setParameter('secRole', '%ROLE_SECRETAIRE%');
+        }
 
         if ($query !== null && trim($query) !== '') {
             $term = '%' . mb_strtolower(trim($query)) . '%';
@@ -54,7 +87,9 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         return (int) $this->createQueryBuilder('u')
             ->select('COUNT(u.id)')
             ->andWhere('u.roles NOT LIKE :adminRole')
+            ->andWhere('u.roles NOT LIKE :secretaireRole')
             ->setParameter('adminRole', '%ROLE_ADMIN%')
+            ->setParameter('secretaireRole', '%ROLE_SECRETAIRE%')
             ->getQuery()
             ->getSingleScalarResult();
     }

@@ -37,7 +37,7 @@ class RendezVousClientType extends AbstractType
                     new Assert\GreaterThan('now', message: 'Veuillez choisir une date future.'),
                 ],
                 'attr' => [
-                    'min' => (new \DateTimeImmutable('+1 hour'))->format('Y-m-d\TH:i'),
+                    'min' => (new \DateTimeImmutable())->format('Y-m-d\TH:i'),
                 ],
             ])
             ->add('notesPatient', TextareaType::class, [

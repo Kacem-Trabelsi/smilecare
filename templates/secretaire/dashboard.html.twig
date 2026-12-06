@@ -1,0 +1,119 @@
+{% extends 'secretaire/base_secretaire.html.twig' %}
+
+{% block title %}Accueil Secrétariat — SmileCare{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Poste Secrétariat</h1>
+        <small class="text-muted">Gestion de l'accueil, des rendez-vous et de l'encaissement</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ path('secretaire_patient_new') }}" class="btn btn-outline-cabinet">
+            <i class="bi bi-person-plus me-1"></i> Nouveau patient
+        </a>
+        <a href="{{ path('secretaire_rdv_new') }}" class="btn btn-cabinet">
+            <i class="bi bi-calendar-plus me-1"></i> Nouveau rendez-vous
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card p-3 bg-white">
+            <small class="text-muted">Rendez-vous aujourd'hui</small>
+            <div class="h3 fw-bold mb-0 text-primary">{{ rdvAujourdhui|length }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card p-3 bg-white">
+            <small class="text-muted">Demandes en attente</small>
+            <div class="h3 fw-bold mb-0 text-warning">{{ rdvEnAttente }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card p-3 bg-white">
+            <small class="text-muted">RDV confirmés</small>
+            <div class="h3 fw-bold mb-0 text-success">{{ rdvConfirmes }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card p-3 bg-white">
+            <small class="text-muted">Factures à encaisser</small>
+            <div class="h3 fw-bold mb-0 text-danger">{{ facturesImpayees }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">Demandes en attente de confirmation</h2>
+                <a href="{{ path('secretaire_rdv_index', {statut: 'en_attente'}) }}" class="btn btn-sm btn-outline-secondary">Tout voir</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Patient</th>
+                            <th>Soin</th>
+                            <th>Date souhaitée</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rdv in derniersRdv|slice(0, 8) %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ rdv.client.nomComplet }}</div>
+                                    <small class="text-muted">{{ rdv.client.telephone ?: rdv.client.email }}</small>
+                                </td>
+                                <td class="small">{{ rdv.service.titre }}</td>
+                                <td class="small">{{ rdv.dateHeure|date('d/m/Y H:i') }}</td>
+                                <td class="text-end">
+                                    <form method="post" action="{{ path('secretaire_rdv_statut', {id: rdv.id, statut: 'confirme'}) }}" class="d-inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('sec_statut_rdv_' ~ rdv.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-success">Confirmer</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">Aucune demande en attente.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 fw-bold mb-0">Agenda du jour & Praticiens disponibles</h2>
+            </div>
+            <div class="card-body">
+                <h3 class="small text-uppercase text-muted fw-bold mb-2">Rendez-vous d'aujourd'hui</h3>
+                {% for rdv in rdvAujourdhui %}
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                        <div>
+                            <div class="fw-semibold small">{{ rdv.dateHeure|date('H:i') }} — {{ rdv.client.nomComplet }}</div>
+                            <small class="text-muted">{{ rdv.service.titre }}</small>
+                        </div>
+                        <span class="badge {{ rdv.statutBadgeClass }}">{{ rdv.statutLabel }}</span>
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-4">Aucun rendez-vous prévu aujourd'hui.</p>
+                {% endfor %}
+
+                <h3 class="small text-uppercase text-muted fw-bold mt-4 mb-2">Praticiens actifs ({{ praticiensDisponibles|length }})</h3>
+                <ul class="list-unstyled mb-0">
+                    {% for p in praticiensDisponibles %}
+                        <li class="small py-1"><i class="bi bi-check-circle-fill text-success me-1"></i>{{ p.nomComplet }} — <span class="text-muted">{{ p.specialite }}</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

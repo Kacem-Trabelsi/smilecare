@@ -76,6 +76,7 @@
             <h2 class="h5 fw-bold mb-3"><i class="bi bi-calendar-plus me-2 text-success"></i>Réserver ce soin directement</h2>
             {% if app.user %}
                 {{ form_start(rdvForm) }}
+                    {{ form_errors(rdvForm) }}
                     {{ form_row(rdvForm.praticien) }}
                     {{ form_row(rdvForm.dateHeure) }}
                     {{ form_row(rdvForm.notesPatient) }}

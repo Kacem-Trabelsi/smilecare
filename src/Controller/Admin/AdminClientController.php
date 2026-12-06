@@ -21,10 +21,12 @@ class AdminClientController extends AbstractController
     public function index(Request $request, UserRepository $repository): Response
     {
         $q = $request->query->getString('q');
+        $role = $request->query->getString('role');
 
         return $this->render('admin/client/index.html.twig', [
-            'clients' => $repository->searchClients($q !== '' ? $q : null),
+            'clients' => $repository->searchClientsAndSecretaires($q !== '' ? $q : null, $role !== '' ? $role : null),
             'search' => $q,
+            'roleFilter' => $role,
         ]);
     }
 
@@ -35,18 +37,19 @@ class AdminClientController extends AbstractController
         EntityManagerInterface $em,
     ): Response {
         $client = new User();
-        $form = $this->createForm(UserAdminType::class, $client, ['is_edit' => false]);
+        $form = $this->createForm(UserAdminType::class, $client, ['is_edit' => false, 'current_role' => 'ROLE_USER']);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $client->setRoles(['ROLE_USER']);
+            $selectedRole = $form->get('roleType')->getData();
+            $client->setRoles($selectedRole === 'ROLE_SECRETAIRE' ? ['ROLE_SECRETAIRE'] : ['ROLE_USER']);
             $plain = (string) $form->get('plainPassword')->getData();
             $client->setPassword($hasher->hashPassword($client, $plain));
 
             $em->persist($client);
             $em->flush();
 
-            $this->addFlash('success', 'Client créé avec succès.');
+            $this->addFlash('success', 'Compte utilisateur créé avec succès.');
 
             return $this->redirectToRoute('admin_client_index');
         }
@@ -65,16 +68,21 @@ class AdminClientController extends AbstractController
         UserPasswordHasherInterface $hasher,
         EntityManagerInterface $em,
     ): Response {
-        $form = $this->createForm(UserAdminType::class, $client, ['is_edit' => true]);
+        $currentRole = in_array('ROLE_SECRETAIRE', $client->getRoles(), true) ? 'ROLE_SECRETAIRE' : 'ROLE_USER';
+        $form = $this->createForm(UserAdminType::class, $client, ['is_edit' => true, 'current_role' => $currentRole]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if (!in_array('ROLE_ADMIN', $client->getRoles(), true)) {
+                $selectedRole = $form->get('roleType')->getData();
+                $client->setRoles($selectedRole === 'ROLE_SECRETAIRE' ? ['ROLE_SECRETAIRE'] : ['ROLE_USER']);
+            }
             $plain = $form->get('plainPassword')->getData();
             if ($plain !== null && $plain !== '') {
                 $client->setPassword($hasher->hashPassword($client, (string) $plain));
             }
             $em->flush();
-            $this->addFlash('success', 'Fiche client mise à jour.');
+            $this->addFlash('success', 'Compte mis à jour.');
 
             return $this->redirectToRoute('admin_client_index');
         }

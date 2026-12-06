@@ -4,21 +4,29 @@
 
 {% block body %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <h1 class="h3 fw-bold mb-0">Gestion des clients / patients</h1>
+    <h1 class="h3 fw-bold mb-0">Gestion des clients & secrétaires</h1>
     <a href="{{ path('admin_client_new') }}" class="btn btn-cabinet">
-        <i class="bi bi-person-plus me-1"></i> Nouveau client
+        <i class="bi bi-person-plus me-1"></i> Nouveau compte
     </a>
 </div>
 
 <div class="card border-0 shadow-sm rounded-4 mb-4">
     <div class="card-body">
         <form method="get" class="row g-2 align-items-end">
-            <div class="col-md-8">
-                <label for="searchClient" class="form-label small fw-semibold">Rechercher un patient</label>
+            <div class="col-md-5">
+                <label for="searchClient" class="form-label small fw-semibold">Rechercher</label>
                 <input type="text" id="searchClient" name="q" value="{{ search }}" class="form-control" placeholder="Nom, prénom ou email...">
             </div>
-            <div class="col-md-4 d-flex gap-2">
-                <button type="submit" class="btn btn-cabinet w-100">Rechercher</button>
+            <div class="col-md-4">
+                <label for="roleFilter" class="form-label small fw-semibold">Rôle</label>
+                <select id="roleFilter" name="role" class="form-select">
+                    <option value="">Tous (Patients & Secrétaires)</option>
+                    <option value="ROLE_USER" {{ roleFilter == 'ROLE_USER' ? 'selected' : '' }}>Patients uniquement</option>
+                    <option value="ROLE_SECRETAIRE" {{ roleFilter == 'ROLE_SECRETAIRE' ? 'selected' : '' }}>Secrétaires uniquement</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-cabinet w-100">Filtrer</button>
                 <a href="{{ path('admin_client_index') }}" class="btn btn-outline-secondary">Reset</a>
             </div>
         </form>
@@ -30,7 +38,8 @@
         <table class="table align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>Patient</th>
+                    <th>Utilisateur</th>
+                    <th>Rôle</th>
                     <th>Email</th>
                     <th>Téléphone</th>
                     <th>RDV</th>
@@ -42,6 +51,13 @@
                 {% for client in clients %}
                     <tr>
                         <td class="fw-semibold">{{ client.nomComplet }}</td>
+                        <td>
+                            {% if 'ROLE_SECRETAIRE' in client.roles %}
+                                <span class="badge bg-info text-dark">Secrétaire</span>
+                            {% else %}
+                                <span class="badge bg-light text-dark border">Patient</span>
+                            {% endif %}
+                        </td>
                         <td class="small">{{ client.email }}</td>
                         <td class="small">{{ client.telephone ?: '—' }}</td>
                         <td><span class="badge bg-secondary">{{ client.rendezVous|length }}</span></td>
@@ -68,7 +84,7 @@
                         </td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="6" class="text-center text-muted py-4">Aucun client trouvé.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted py-4">Aucun utilisateur trouvé.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
