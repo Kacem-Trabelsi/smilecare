@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
@@ -19,6 +20,24 @@ class RegistrationFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
+            ->add('roleType', ChoiceType::class, [
+                'label' => 'Vous vous inscrivez en tant que',
+                'mapped' => false,
+                'choices' => [
+                    'Patient (Client)' => 'ROLE_USER',
+                    'Secrétaire médicale' => 'ROLE_SECRETAIRE',
+                    'Docteur / Praticien' => 'ROLE_DOCTEUR',
+                ],
+                'data' => 'ROLE_USER',
+                'help' => 'Les comptes patients sont validés par le secrétariat ; les comptes professionnels par l\'administrateur.',
+                'constraints' => [
+                    new Assert\NotBlank(message: 'Veuillez sélectionner un rôle.'),
+                    new Assert\Choice(
+                        choices: ['ROLE_USER', 'ROLE_SECRETAIRE', 'ROLE_DOCTEUR'],
+                        message: 'Veuillez choisir un rôle valide.'
+                    ),
+                ],
+            ])
             ->add('prenom', TextType::class, [
                 'label' => 'Prénom',
                 'attr' => ['placeholder' => 'Votre prénom'],

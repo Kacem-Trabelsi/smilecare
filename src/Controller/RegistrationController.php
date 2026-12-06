@@ -30,14 +30,20 @@ class RegistrationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $plainPassword = (string) $form->get('plainPassword')->getData();
             $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
-            $user->setRoles(['ROLE_USER']);
-            // Le compte patient doit être validé par le secrétariat avant la première connexion
+
+            $selectedRole = $form->get('roleType')->getData();
+            $role = in_array($selectedRole, ['ROLE_SECRETAIRE', 'ROLE_DOCTEUR'], true) ? $selectedRole : 'ROLE_USER';
+            $user->setRoles([$role]);
+            // Tout nouveau compte doit être validé avant la première connexion
             $user->setIsActive(false);
 
             $entityManager->persist($user);
             $entityManager->flush();
 
-            $this->addFlash('info', 'Votre inscription a bien été enregistrée ! Votre compte est en attente de validation par le secrétariat du cabinet avant votre première connexion.');
+            $message = $role === 'ROLE_USER'
+                ? 'Votre inscription a bien été enregistrée ! Votre compte patient est en attente de validation par le secrétariat du cabinet avant votre première connexion.'
+                : 'Votre inscription a bien été enregistrée ! Votre compte professionnel est en attente de validation par l\'administrateur du cabinet avant votre première connexion.';
+            $this->addFlash('info', $message);
 
             return $this->redirectToRoute('app_login');
         }
