@@ -5,16 +5,17 @@
 {% block body %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1 class="h3 fw-bold mb-1">Soins dentaires & Tarifs</h1>
+        <span class="text-uppercase text-success fw-bold small">Tarifs transparents</span>
+        <h1 class="h3 fw-bold mb-1">Soins dentaires & Prestations</h1>
         <p class="text-muted mb-0">Filtrez par mot-clé, spécialité ou budget maximum.</p>
     </div>
     <a href="{{ path('app_panier_index') }}" class="btn btn-outline-cabinet">
-        <i class="bi bi-bag-heart me-1"></i> Voir mon panier ({{ panier_count() }})
+        <i class="bi bi-bag-heart me-1"></i> Mon panier ({{ panier_count() }})
     </a>
 </div>
 
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-body">
+<div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+    <div class="card-body p-3 p-md-4">
         <form method="get" action="{{ path('app_services') }}" class="row g-3 align-items-end">
             <div class="col-md-4">
                 <label for="filterQ" class="form-label small fw-semibold">Recherche</label>
@@ -46,27 +47,27 @@
 <div class="row g-4">
     {% for service in services %}
         <div class="col-md-6 col-lg-4">
-            <div class="card card-hover h-100 rounded-4 overflow-hidden">
-                <img src="{{ service.image ? asset('uploads/services/' ~ service.image) : asset('images/service-default.svg') }}"
-                     class="service-thumb" alt="{{ service.titre }}">
-                <div class="card-body d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="badge bg-success-subtle text-success-emphasis">{{ service.categorie.nom }}</span>
-                        <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ service.dureeMinutes }} min</small>
-                    </div>
-                    <h2 class="h5 fw-bold">{{ service.titre }}</h2>
-                    <p class="text-muted small flex-grow-1">{{ service.description|length > 120 ? service.description|slice(0, 120) ~ '...' : service.description }}</p>
-                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                        <span class="fs-5 fw-bold">{{ service.tarif|number_format(2, ',', ' ') }} €</span>
-                        <div class="d-flex gap-2">
-                            <form method="post" action="{{ path('app_panier_add', {id: service.id}) }}">
-                                <input type="hidden" name="_token" value="{{ csrf_token('panier_add_' ~ service.id) }}">
-                                <button type="submit" class="btn btn-sm btn-outline-cabinet" title="Ajouter au panier">
-                                    <i class="bi bi-bag-plus"></i> Panier
-                                </button>
-                            </form>
-                            <a href="{{ path('app_service_show', {id: service.id}) }}" class="btn btn-sm btn-cabinet">Réserver</a>
-                        </div>
+            <div class="card card-hover h-100 rounded-4 overflow-hidden bg-white">
+                <div class="service-media-wrap">
+                    <img src="{{ service.image ? asset('uploads/services/' ~ service.image) : asset('images/service-default.svg') }}"
+                         class="service-thumb" alt="{{ service.titre }}">
+                    <span class="service-cat-pill">{{ service.categorie.nom }}</span>
+                    <span class="service-price-pill">{{ service.tarif|number_format(2, ',', ' ') }} €</span>
+                </div>
+                <div class="card-body d-flex flex-column p-4">
+                    <small class="text-muted mb-1"><i class="bi bi-clock me-1 text-success"></i>{{ service.dureeMinutes }} min</small>
+                    <h2 class="h5 fw-bold mb-2">{{ service.titre }}</h2>
+                    <p class="text-muted small flex-grow-1 mb-3">{{ service.description|length > 120 ? service.description|slice(0, 120) ~ '...' : service.description }}</p>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <form method="post" action="{{ path('app_panier_add', {id: service.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('panier_add_' ~ service.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-cabinet" title="Ajouter au panier">
+                                <i class="bi bi-bag-plus me-1"></i>Panier
+                            </button>
+                        </form>
+                        <a href="{{ path('app_service_show', {id: service.id}) }}" class="btn btn-sm btn-cabinet px-3">
+                            Réserver <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
                     </div>
                 </div>
             </div>

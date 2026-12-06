@@ -14,8 +14,12 @@
 <div class="row g-4">
     <div class="col-lg-7">
         <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-            <img src="{{ service.image ? asset('uploads/services/' ~ service.image) : asset('images/service-default.svg') }}"
-                 class="w-100" style="max-height: 360px; object-fit: cover;" alt="{{ service.titre }}">
+            <div class="position-relative">
+                <img src="{{ service.image ? asset('uploads/services/' ~ service.image) : asset('images/service-default.svg') }}"
+                     class="w-100" style="max-height: 380px; object-fit: cover;" alt="{{ service.titre }}">
+                <span class="service-cat-pill fs-6">{{ service.categorie.nom }}</span>
+                <span class="service-price-pill fs-5">{{ service.tarif|number_format(2, ',', ' ') }} €</span>
+            </div>
             <div class="card-body p-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <span class="badge bg-success-subtle text-success-emphasis px-3 py-2">{{ service.categorie.nom }}</span>

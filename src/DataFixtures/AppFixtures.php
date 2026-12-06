@@ -86,22 +86,23 @@ class AppFixtures extends Fixture
 
         // 3. Services dentaires
         $servicesData = [
-            ['Bilan dentaire & Détartrage complet', 'Examen bucco-dentaire approfondi avec radiographie panoramique si nécessaire, détartrage ultrasonique et polissage.', '65.00', 30, 'soins-preventifs'],
-            ['Blanchiment dentaire au fauteuil', 'Éclaircissement sécurisé des dents sous contrôle clinique avec gel haute tolérance pour un gain de plusieurs teintes.', '290.00', 60, 'esthetique-dentaire'],
-            ['Pose d\'implant dentaire en titane', 'Intervention chirurgicale guidée sous anesthésie locale pour remplacer une dent manquante de façon pérenne.', '950.00', 90, 'implantologie'],
-            ['Consultation d\'orthodontie invisible', 'Empreinte optique 3D et plan de traitement personnalisé par aligneurs transparents amovibles.', '80.00', 45, 'orthodontie'],
-            ['Traitement d\'une carie & Composite', 'Nettoyage complet de la lésion carieuse et restauration esthétique en résine composite teinte naturelle.', '95.00', 40, 'soins-preventifs'],
-            ['Dévitalisation & Soin endodontique', 'Traitement canalaire complet sous microscope et anesthésie locale pour préserver votre dent naturelle.', '180.00', 60, 'endodontie'],
+            ['Bilan dentaire & Détartrage complet', 'Examen bucco-dentaire approfondi avec radiographie panoramique si nécessaire, détartrage ultrasonique et polissage.', '65.00', 30, 'soins-preventifs', 'demo-detartrage.jpg'],
+            ['Blanchiment dentaire au fauteuil', 'Éclaircissement sécurisé des dents sous contrôle clinique avec gel haute tolérance pour un gain de plusieurs teintes.', '290.00', 60, 'esthetique-dentaire', 'demo-blanchiment.jpg'],
+            ['Pose d\'implant dentaire en titane', 'Intervention chirurgicale guidée sous anesthésie locale pour remplacer une dent manquante de façon pérenne.', '950.00', 90, 'implantologie', 'demo-implant.jpg'],
+            ['Consultation d\'orthodontie invisible', 'Empreinte optique 3D et plan de traitement personnalisé par aligneurs transparents amovibles.', '80.00', 45, 'orthodontie', 'demo-orthodontie.jpg'],
+            ['Traitement d\'une carie & Composite', 'Nettoyage complet de la lésion carieuse et restauration esthétique en résine composite teinte naturelle.', '95.00', 40, 'soins-preventifs', 'demo-carie.jpg'],
+            ['Dévitalisation & Soin endodontique', 'Traitement canalaire complet sous microscope et anesthésie locale pour préserver votre dent naturelle.', '180.00', 60, 'endodontie', 'demo-endodontie.jpg'],
         ];
 
         $services = [];
-        foreach ($servicesData as [$titre, $desc, $tarif, $duree, $catSlug]) {
+        foreach ($servicesData as [$titre, $desc, $tarif, $duree, $catSlug, $image]) {
             $s = (new Service())
                 ->setTitre($titre)
                 ->setDescription($desc)
                 ->setTarif($tarif)
                 ->setDureeMinutes($duree)
                 ->setCategorie($categories[$catSlug])
+                ->setImage($image)
                 ->setIsDisponible(true);
             $manager->persist($s);
             $services[] = $s;
@@ -109,13 +110,13 @@ class AppFixtures extends Fixture
 
         // 4. Praticiens
         $praticiensData = [
-            ['Nadia', 'Amrani', 'Chirurgien-dentiste & Implantologie', 'n.amrani@smilecare.fr', '01 42 00 01 10', 'Diplômée de la faculté de Paris, 12 ans d\'expérience en chirurgie implantaire et prothèse fixe.'],
-            ['Karim', 'Mansouri', 'Orthodontiste', 'k.mansouri@smilecare.fr', '01 42 00 01 11', 'Spécialiste en orthodontie adulte et enfant, expert en aligneurs invisibles 3D.'],
-            ['Claire', 'Moreau', 'Esthétique & Endodontie', 'c.moreau@smilecare.fr', '01 42 00 01 12', 'Prise en charge douce et attentive pour l\'esthétique du sourire et les soins conservateurs.'],
+            ['Nadia', 'Amrani', 'Chirurgien-dentiste & Implantologie', 'n.amrani@smilecare.fr', '01 42 00 01 10', 'Diplômée de la faculté de Paris, 12 ans d\'expérience en chirurgie implantaire et prothèse fixe.', 'demo-amrani.jpg'],
+            ['Karim', 'Mansouri', 'Orthodontiste', 'k.mansouri@smilecare.fr', '01 42 00 01 11', 'Spécialiste en orthodontie adulte et enfant, expert en aligneurs invisibles 3D.', null],
+            ['Claire', 'Moreau', 'Esthétique & Endodontie', 'c.moreau@smilecare.fr', '01 42 00 01 12', 'Prise en charge douce et attentive pour l\'esthétique du sourire et les soins conservateurs.', null],
         ];
 
         $praticiens = [];
-        foreach ($praticiensData as [$prenom, $nom, $spec, $email, $tel, $bio]) {
+        foreach ($praticiensData as [$prenom, $nom, $spec, $email, $tel, $bio, $photo]) {
             $p = (new Praticien())
                 ->setPrenom($prenom)
                 ->setNom($nom)
@@ -123,6 +124,7 @@ class AppFixtures extends Fixture
                 ->setEmail($email)
                 ->setTelephone($tel)
                 ->setBio($bio)
+                ->setPhoto($photo)
                 ->setIsDisponible(true);
             $manager->persist($p);
             $praticiens[] = $p;

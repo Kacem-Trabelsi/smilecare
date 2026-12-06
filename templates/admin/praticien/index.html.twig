@@ -27,8 +27,15 @@
                 {% for praticien in praticiens %}
                     <tr>
                         <td>
-                            <img src="{{ praticien.photo ? asset('uploads/praticiens/' ~ praticien.photo) : asset('images/praticien-default.svg') }}"
-                                 alt="{{ praticien.nomComplet }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 50%;">
+                            {% if praticien.photo %}
+                                <img src="{{ asset('uploads/praticiens/' ~ praticien.photo) }}"
+                                     alt="{{ praticien.nomComplet }}" style="width: 44px; height: 44px; object-fit: cover; object-position: top center; border-radius: 50%;">
+                            {% else %}
+                                <div class="d-inline-flex align-items-center justify-content-center rounded-circle text-white fw-bold"
+                                     style="width: 44px; height: 44px; background: linear-gradient(135deg, #0f766e, #14b8a6); font-size: 0.9rem;">
+                                    {{ praticien.prenom|slice(0, 1)|upper }}{{ praticien.nom|slice(0, 1)|upper }}
+                                </div>
+                            {% endif %}
                         </td>
                         <td class="fw-semibold">{{ praticien.nomComplet }}</td>
                         <td>{{ praticien.specialite }}</td>

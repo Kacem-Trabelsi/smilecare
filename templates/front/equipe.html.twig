@@ -3,24 +3,35 @@
 {% block title %}Notre Équipe Dentaire — SmileCare{% endblock %}
 
 {% block body %}
-<div class="mb-4">
-    <h1 class="h3 fw-bold">Notre équipe de praticiens</h1>
-    <p class="text-muted">Des chirurgiens-dentistes et spécialistes expérimentés à votre écoute.</p>
+<div class="hero-editorial p-4 p-lg-5 mb-5 text-white" style="min-height: 280px;">
+    <img src="{{ asset('images/clinic-suite.jpg') }}" alt="Cabinet SmileCare" class="hero-editorial-bg">
+    <div class="hero-editorial-overlay"></div>
+    <div class="hero-editorial-content">
+        <span class="badge bg-white text-dark mb-2 px-3 py-2 rounded-pill">Équipe pluridisciplinaire</span>
+        <h1 class="display-6 fw-bold mb-2">Nos chirurgiens-dentistes & spécialistes</h1>
+        <p class="lead opacity-90 mb-0">Une prise en charge personnalisée alliant expertise clinique et douceur.</p>
+    </div>
 </div>
 
 <div class="row g-4">
     {% for praticien in praticiens %}
         <div class="col-md-6 col-lg-4">
-            <div class="card card-hover h-100 rounded-4 p-4 text-center">
+            <div class="card card-hover h-100 rounded-4 p-4 text-center bg-white">
                 <div class="mb-3">
-                    <img src="{{ praticien.photo ? asset('uploads/praticiens/' ~ praticien.photo) : asset('images/praticien-default.svg') }}"
-                         alt="{{ praticien.nomComplet }}" class="praticien-avatar">
+                    {% if praticien.photo %}
+                        <img src="{{ asset('uploads/praticiens/' ~ praticien.photo) }}"
+                             alt="{{ praticien.nomComplet }}" class="praticien-avatar">
+                    {% else %}
+                        <div class="praticien-monogram">
+                            {{ praticien.prenom|slice(0, 1)|upper }}{{ praticien.nom|slice(0, 1)|upper }}
+                        </div>
+                    {% endif %}
                 </div>
                 <h2 class="h5 fw-bold mb-1">{{ praticien.nomComplet }}</h2>
-                <span class="badge bg-info-subtle text-info-emphasis mb-3 align-self-center">{{ praticien.specialite }}</span>
+                <span class="badge bg-success-subtle text-success-emphasis mb-3 align-self-center px-3 py-2 rounded-pill">{{ praticien.specialite }}</span>
                 <p class="small text-muted flex-grow-1">{{ praticien.bio ?: 'Praticien diplômé, spécialisé dans les soins dentaires modernes et sans douleur.' }}</p>
                 <div class="pt-3 border-top">
-                    <a href="{{ path('app_services') }}" class="btn btn-sm btn-cabinet">Prendre rendez-vous</a>
+                    <a href="{{ path('app_services') }}" class="btn btn-sm btn-cabinet px-4">Prendre rendez-vous</a>
                 </div>
             </div>
         </div>
