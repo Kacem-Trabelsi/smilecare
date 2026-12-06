@@ -267,6 +267,7 @@
             });
         }
 
+        {% if activeInterlocuteur %}
         const threadEl = document.getElementById('chatThread');
         const form = document.getElementById('instantChatForm');
         const input = document.getElementById('chatInput');
@@ -372,6 +373,7 @@
         }
 
         setInterval(pollMessages, 3000);
+        {% endif %}
     })();
 </script>
 {% endblock %}
