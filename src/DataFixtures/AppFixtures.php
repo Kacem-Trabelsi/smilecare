@@ -43,6 +43,16 @@ class AppFixtures extends Fixture
         $secretaire->setPassword($this->passwordHasher->hashPassword($secretaire, 'Secretaire1234!'));
         $manager->persist($secretaire);
 
+        $secretaire2 = (new User())
+            ->setEmail('sec2@smilecare.fr')
+            ->setPrenom('Meriem')
+            ->setNom('Ben Salah')
+            ->setTelephone('01 42 00 00 03')
+            ->setRoles(['ROLE_SECRETAIRE'])
+            ->setIsActive(true);
+        $secretaire2->setPassword($this->passwordHasher->hashPassword($secretaire2, 'Sec1234!'));
+        $manager->persist($secretaire2);
+
         $patient1 = (new User())
             ->setEmail('patient@smilecare.fr')
             ->setPrenom('Sarah')
