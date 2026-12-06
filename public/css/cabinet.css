@@ -540,3 +540,40 @@ body {
     background: rgba(15, 23, 42, 0.88);
     color: #5eead4;
 }
+
+/* Accessibilité malvoyants : focus visible, contraste élevé & fluidité grand texte */
+:focus-visible {
+    outline: 3px solid #f59e0b !important;
+    outline-offset: 2px;
+}
+
+[data-font-scale="130"] .messenger-shell,
+[data-font-scale="145"] .messenger-shell {
+    height: auto;
+    min-height: 620px;
+}
+
+[data-high-contrast="true"] body {
+    line-height: 1.65;
+    letter-spacing: 0.015em;
+}
+
+[data-high-contrast="true"] a:not(.btn):not(.nav-link):not(.list-group-item):not(.messenger-conv-item):not(.messenger-story-item) {
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+}
+
+[data-high-contrast="true"] .card,
+[data-high-contrast="true"] .form-control,
+[data-high-contrast="true"] .form-select,
+[data-high-contrast="true"] .btn-outline-secondary,
+[data-high-contrast="true"] .btn-outline-cabinet {
+    border-width: 2px !important;
+    border-color: currentColor !important;
+}
+
+[data-high-contrast="true"] .text-muted,
+[data-high-contrast="true"] .text-secondary {
+    color: inherit !important;
+    opacity: 0.92;
+}

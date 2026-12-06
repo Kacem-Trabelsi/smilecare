@@ -8,6 +8,12 @@
         (function () {
             var t = localStorage.getItem('smilecare-theme') || 'light';
             document.documentElement.setAttribute('data-bs-theme', t);
+            var s = localStorage.getItem('smilecare-font-scale') || '100';
+            document.documentElement.setAttribute('data-font-scale', s);
+            document.documentElement.style.fontSize = s + '%';
+            if (localStorage.getItem('smilecare-high-contrast') === 'true') {
+                document.documentElement.setAttribute('data-high-contrast', 'true');
+            }
         })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,6 +25,9 @@
     {% block stylesheets %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100">
+    <a href="#mainContent" class="visually-hidden-focusable btn btn-warning position-absolute top-0 start-0 m-2 z-3">
+        Aller au contenu principal
+    </a>
     <nav class="navbar navbar-expand-lg navbar-cabinet sticky-top">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark" href="{{ path('app_home') }}">
@@ -55,7 +64,18 @@
                 </ul>
 
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                    <button type="button" class="btn btn-outline-secondary theme-toggle-btn" title="Changer de thème">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Accessibilité : taille du texte">
+                        <button type="button" class="btn btn-outline-secondary font-decrease-btn" title="Réduire le texte" aria-label="Réduire la taille du texte">A-</button>
+                        <button type="button" class="btn btn-outline-secondary font-reset-btn" title="Taille normale (100%)" aria-label="Taille normale du texte">
+                            A <span class="font-scale-badge small">100%</span>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary font-increase-btn" title="Agrandir le texte" aria-label="Agrandir la taille du texte">A+</button>
+                        <button type="button" class="btn btn-outline-secondary contrast-toggle-btn" title="Contraste élevé" aria-label="Activer ou désactiver le contraste élevé" aria-pressed="false">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <button type="button" class="btn btn-outline-secondary btn-sm theme-toggle-btn" title="Changer de thème" aria-label="Basculer entre mode clair et mode sombre">
                         <i class="bi bi-moon-stars theme-toggle-icon"></i>
                     </button>
 
@@ -121,7 +141,7 @@
         </div>
     </nav>
 
-    <main class="flex-grow-1 py-4">
+    <main id="mainContent" class="flex-grow-1 py-4" tabindex="-1">
         <div class="container">
             {% for label, messages in app.flashes %}
                 {% for message in messages %}

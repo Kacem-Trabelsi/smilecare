@@ -8,6 +8,12 @@
         (function () {
             var t = localStorage.getItem('smilecare-theme') || 'light';
             document.documentElement.setAttribute('data-bs-theme', t);
+            var s = localStorage.getItem('smilecare-font-scale') || '100';
+            document.documentElement.setAttribute('data-font-scale', s);
+            document.documentElement.style.fontSize = s + '%';
+            if (localStorage.getItem('smilecare-high-contrast') === 'true') {
+                document.documentElement.setAttribute('data-high-contrast', 'true');
+            }
         })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,6 +64,15 @@
                 </li>
 
                 <li class="nav-item mt-3 pt-3 border-top border-light border-opacity-25">
+                    <div class="px-2 mb-2">
+                        <small class="text-light opacity-75 d-block mb-1">Accessibilité (<span class="font-scale-badge">100%</span>)</small>
+                        <div class="btn-group btn-group-sm w-100" role="group" aria-label="Taille du texte">
+                            <button type="button" class="btn btn-outline-light font-decrease-btn" aria-label="Réduire le texte">A-</button>
+                            <button type="button" class="btn btn-outline-light font-reset-btn" aria-label="Taille normale">A</button>
+                            <button type="button" class="btn btn-outline-light font-increase-btn" aria-label="Agrandir le texte">A+</button>
+                            <button type="button" class="btn btn-outline-light contrast-toggle-btn" title="Contraste élevé" aria-label="Contraste élevé"><i class="bi bi-eye"></i></button>
+                        </div>
+                    </div>
                     <button type="button" class="nav-link btn btn-link text-light w-100 text-start theme-toggle-btn">
                         <i class="bi bi-moon-stars me-2 theme-toggle-icon"></i> <span class="theme-toggle-label">Mode sombre</span>
                     </button>
