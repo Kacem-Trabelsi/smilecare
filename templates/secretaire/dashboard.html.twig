@@ -6,7 +6,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
         <h1 class="h3 fw-bold mb-0">Poste Secrétariat</h1>
-        <small class="text-muted">Gestion de l'accueil, des rendez-vous et de l'encaissement</small>
+        <small class="text-muted">Gestion de l'accueil, validation des comptes patients, rendez-vous et encaissements</small>
     </div>
     <div class="d-flex gap-2">
         <a href="{{ path('secretaire_patient_new') }}" class="btn btn-outline-cabinet">
@@ -20,41 +20,83 @@
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">
-        <div class="card stat-card p-3 bg-white">
-            <small class="text-muted">Rendez-vous aujourd'hui</small>
+        <div class="card stat-card p-3">
+            <small class="text-muted">Comptes à valider</small>
+            <div class="h3 fw-bold mb-0 text-danger">{{ patientsEnAttente|length }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card p-3">
+            <small class="text-muted">RDV aujourd'hui</small>
             <div class="h3 fw-bold mb-0 text-primary">{{ rdvAujourdhui|length }}</div>
         </div>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="card stat-card p-3 bg-white">
-            <small class="text-muted">Demandes en attente</small>
+        <div class="card stat-card p-3">
+            <small class="text-muted">RDV en attente</small>
             <div class="h3 fw-bold mb-0 text-warning">{{ rdvEnAttente }}</div>
         </div>
     </div>
     <div class="col-6 col-xl-3">
-        <div class="card stat-card p-3 bg-white">
-            <small class="text-muted">RDV confirmés</small>
-            <div class="h3 fw-bold mb-0 text-success">{{ rdvConfirmes }}</div>
-        </div>
-    </div>
-    <div class="col-6 col-xl-3">
-        <div class="card stat-card p-3 bg-white">
+        <div class="card stat-card p-3">
             <small class="text-muted">Factures à encaisser</small>
-            <div class="h3 fw-bold mb-0 text-danger">{{ facturesImpayees }}</div>
+            <div class="h3 fw-bold mb-0 text-info">{{ facturesImpayees }}</div>
         </div>
     </div>
 </div>
 
+{% if patientsEnAttente|length > 0 %}
+<div class="card border-warning shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-warning bg-opacity-10 py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0 text-warning-emphasis">
+            <i class="bi bi-person-exclamation me-2"></i>Comptes patients en attente de validation ({{ patientsEnAttente|length }})
+        </h2>
+        <a href="{{ path('secretaire_patient_index', {statut: 'pending'}) }}" class="btn btn-sm btn-outline-warning">Gérer</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Email</th>
+                    <th>Téléphone</th>
+                    <th>Inscrit le</th>
+                    <th class="text-end">Validation</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patientsEnAttente %}
+                    <tr>
+                        <td class="fw-semibold">{{ patient.nomComplet }}</td>
+                        <td class="small">{{ patient.email }}</td>
+                        <td class="small">{{ patient.telephone ?: '—' }}</td>
+                        <td class="small">{{ patient.createdAt|date('d/m/Y H:i') }}</td>
+                        <td class="text-end">
+                            <form method="post" action="{{ path('secretaire_patient_validate', {id: patient.id}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('sec_validate_patient_' ~ patient.id) }}">
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    <i class="bi bi-check-lg me-1"></i>Valider le compte
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
 <div class="row g-4">
     <div class="col-lg-7">
         <div class="card border-0 shadow-sm rounded-4 h-100">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold mb-0">Demandes en attente de confirmation</h2>
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">Demandes de rendez-vous en attente</h2>
                 <a href="{{ path('secretaire_rdv_index', {statut: 'en_attente'}) }}" class="btn btn-sm btn-outline-secondary">Tout voir</a>
             </div>
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
-                    <thead class="table-light">
+                    <thead>
                         <tr>
                             <th>Patient</th>
                             <th>Soin</th>
@@ -89,7 +131,7 @@
 
     <div class="col-lg-5">
         <div class="card border-0 shadow-sm rounded-4 h-100">
-            <div class="card-header bg-white py-3">
+            <div class="card-header py-3">
                 <h2 class="h6 fw-bold mb-0">Agenda du jour & Praticiens disponibles</h2>
             </div>
             <div class="card-body">

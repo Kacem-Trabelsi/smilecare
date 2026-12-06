@@ -1,7 +1,13 @@
 <div class="list-group shadow-sm rounded-4 overflow-hidden">
-    <a href="{{ path('app_espace_client') }}"
-       class="list-group-item list-group-item-action {{ app.request.attributes.get('_route') == 'app_espace_client' ? 'active bg-dark border-dark' : '' }}">
-        <i class="bi bi-person me-2"></i> Mon profil
+    <a href="{{ path('app_profil') }}"
+       class="list-group-item list-group-item-action {{ app.request.attributes.get('_route') in ['app_profil', 'app_espace_client'] ? 'active bg-dark border-dark' : '' }}">
+        <i class="bi bi-person-gear me-2"></i> Mon profil & sécurité
+    </a>
+    <a href="{{ path('app_messagerie') }}"
+       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {{ app.request.attributes.get('_route') starts with 'app_messagerie' ? 'active bg-dark border-dark' : '' }}">
+        <span><i class="bi bi-envelope-paper me-2"></i> Messagerie</span>
+        {% set unread = unread_messages_count() %}
+        {% if unread > 0 %}<span class="badge bg-danger rounded-pill">{{ unread }}</span>{% endif %}
     </a>
     <a href="{{ path('app_espace_client_rdv') }}"
        class="list-group-item list-group-item-action {{ app.request.attributes.get('_route') == 'app_espace_client_rdv' ? 'active bg-dark border-dark' : '' }}">

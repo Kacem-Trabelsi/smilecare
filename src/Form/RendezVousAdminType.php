@@ -26,8 +26,10 @@ class RendezVousAdminType extends AbstractType
                 'query_builder' => fn (UserRepository $repo) => $repo->createQueryBuilder('u')
                     ->andWhere('u.roles NOT LIKE :adminRole')
                     ->andWhere('u.roles NOT LIKE :secRole')
+                    ->andWhere('u.roles NOT LIKE :docRole')
                     ->setParameter('adminRole', '%ROLE_ADMIN%')
                     ->setParameter('secRole', '%ROLE_SECRETAIRE%')
+                    ->setParameter('docRole', '%ROLE_DOCTEUR%')
                     ->orderBy('u.nom', 'ASC'),
                 'choice_label' => fn (User $u) => $u->getNomComplet() . ' (' . $u->getEmail() . ')',
                 'label' => 'Patient',

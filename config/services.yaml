@@ -9,6 +9,7 @@
 parameters:
     uploads_services_directory: '%kernel.project_dir%/public/uploads/services'
     uploads_praticiens_directory: '%kernel.project_dir%/public/uploads/praticiens'
+    uploads_avatars_directory: '%kernel.project_dir%/public/uploads/avatars'
 
 services:
     # default configuration for services in *this* file

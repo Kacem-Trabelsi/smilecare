@@ -35,6 +35,10 @@ class AuthenticationSuccessHandler implements AuthenticationSuccessHandlerInterf
             return new RedirectResponse($this->urlGenerator->generate('secretaire_dashboard'));
         }
 
+        if ($this->security->isGranted('ROLE_DOCTEUR')) {
+            return new RedirectResponse($this->urlGenerator->generate('docteur_dashboard'));
+        }
+
         return new RedirectResponse($this->urlGenerator->generate('app_home'));
     }
 }

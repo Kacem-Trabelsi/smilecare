@@ -32,6 +32,7 @@ class SecretaireDashboardController extends AbstractController
             'rdvConfirmes' => $statutsCount[RendezVous::STATUT_CONFIRME] ?? 0,
             'facturesImpayees' => $factureRepository->countByStatut(Facture::STATUT_IMPAYEE),
             'totalPatients' => $userRepository->countClients(),
+            'patientsEnAttente' => $userRepository->searchPatients(null, 'pending'),
             'praticiensDisponibles' => $praticienRepository->findDisponibles(),
             'derniersRdv' => $rendezVousRepository->findFiltered(RendezVous::STATUT_EN_ATTENTE, null),
         ]);

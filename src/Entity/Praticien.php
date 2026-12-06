@@ -53,6 +53,10 @@ class Praticien
     #[ORM\Column]
     private bool $isDisponible = true;
 
+    #[ORM\OneToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $compteUtilisateur = null;
+
     /**
      * @var Collection<int, RendezVous>
      */
@@ -166,6 +170,18 @@ class Praticien
     public function setIsDisponible(bool $isDisponible): static
     {
         $this->isDisponible = $isDisponible;
+
+        return $this;
+    }
+
+    public function getCompteUtilisateur(): ?User
+    {
+        return $this->compteUtilisateur;
+    }
+
+    public function setCompteUtilisateur(?User $compteUtilisateur): static
+    {
+        $this->compteUtilisateur = $compteUtilisateur;
 
         return $this;
     }

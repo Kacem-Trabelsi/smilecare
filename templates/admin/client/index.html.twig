@@ -20,9 +20,10 @@
             <div class="col-md-4">
                 <label for="roleFilter" class="form-label small fw-semibold">Rôle</label>
                 <select id="roleFilter" name="role" class="form-select">
-                    <option value="">Tous (Patients & Secrétaires)</option>
+                    <option value="">Tous (Patients, Secrétaires, Docteurs)</option>
                     <option value="ROLE_USER" {{ roleFilter == 'ROLE_USER' ? 'selected' : '' }}>Patients uniquement</option>
                     <option value="ROLE_SECRETAIRE" {{ roleFilter == 'ROLE_SECRETAIRE' ? 'selected' : '' }}>Secrétaires uniquement</option>
+                    <option value="ROLE_DOCTEUR" {{ roleFilter == 'ROLE_DOCTEUR' ? 'selected' : '' }}>Docteurs uniquement</option>
                 </select>
             </div>
             <div class="col-md-3 d-flex gap-2">
@@ -54,6 +55,8 @@
                         <td>
                             {% if 'ROLE_SECRETAIRE' in client.roles %}
                                 <span class="badge bg-info text-dark">Secrétaire</span>
+                            {% elseif 'ROLE_DOCTEUR' in client.roles %}
+                                <span class="badge bg-primary">Docteur</span>
                             {% else %}
                                 <span class="badge bg-light text-dark border">Patient</span>
                             {% endif %}

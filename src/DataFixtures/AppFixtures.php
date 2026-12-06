@@ -5,6 +5,7 @@ namespace App\DataFixtures;
 use App\Entity\Avis;
 use App\Entity\CategorieSoin;
 use App\Entity\Facture;
+use App\Entity\Message;
 use App\Entity\Praticien;
 use App\Entity\RendezVous;
 use App\Entity\Service;
@@ -21,7 +22,7 @@ class AppFixtures extends Fixture
 
     public function load(ObjectManager $manager): void
     {
-        // 1. Utilisateurs (Admin + Secrétaire + Patients)
+        // 1. Utilisateurs (Admin + Secrétaire + Docteurs + Patients)
         $admin = (new User())
             ->setEmail('admin@smilecare.fr')
             ->setPrenom('Admin')
@@ -63,6 +64,18 @@ class AppFixtures extends Fixture
             ->setIsActive(true);
         $patient2->setPassword($this->passwordHasher->hashPassword($patient2, 'Patient1234!'));
         $manager->persist($patient2);
+
+        // Patient inscrit en attente de validation par le secrétariat
+        $patientPending = (new User())
+            ->setEmail('nouveau.patient@exemple.fr')
+            ->setPrenom('Amine')
+            ->setNom('Gharbi')
+            ->setTelephone('06 99 88 77 66')
+            ->setAdresse('22 Boulevard Pasteur, Paris')
+            ->setRoles(['ROLE_USER'])
+            ->setIsActive(false);
+        $patientPending->setPassword($this->passwordHasher->hashPassword($patientPending, 'Patient1234!'));
+        $manager->persist($patientPending);
 
         // 2. Catégories de soins
         $catData = [
@@ -108,7 +121,7 @@ class AppFixtures extends Fixture
             $services[] = $s;
         }
 
-        // 4. Praticiens
+        // 4. Praticiens & comptes Docteurs associés
         $praticiensData = [
             ['Nadia', 'Amrani', 'Chirurgien-dentiste & Implantologie', 'n.amrani@smilecare.fr', '01 42 00 01 10', 'Diplômée de la faculté de Paris, 12 ans d\'expérience en chirurgie implantaire et prothèse fixe.', 'demo-amrani.jpg'],
             ['Karim', 'Mansouri', 'Orthodontiste', 'k.mansouri@smilecare.fr', '01 42 00 01 11', 'Spécialiste en orthodontie adulte et enfant, expert en aligneurs invisibles 3D.', null],
@@ -116,7 +129,19 @@ class AppFixtures extends Fixture
         ];
 
         $praticiens = [];
+        $docteurUsers = [];
         foreach ($praticiensData as [$prenom, $nom, $spec, $email, $tel, $bio, $photo]) {
+            $docUser = (new User())
+                ->setEmail($email)
+                ->setPrenom($prenom)
+                ->setNom($nom)
+                ->setTelephone($tel)
+                ->setRoles(['ROLE_DOCTEUR'])
+                ->setIsActive(true);
+            $docUser->setPassword($this->passwordHasher->hashPassword($docUser, 'Docteur1234!'));
+            $manager->persist($docUser);
+            $docteurUsers[] = $docUser;
+
             $p = (new Praticien())
                 ->setPrenom($prenom)
                 ->setNom($nom)
@@ -125,6 +150,7 @@ class AppFixtures extends Fixture
                 ->setTelephone($tel)
                 ->setBio($bio)
                 ->setPhoto($photo)
+                ->setCompteUtilisateur($docUser)
                 ->setIsDisponible(true);
             $manager->persist($p);
             $praticiens[] = $p;
@@ -190,6 +216,63 @@ class AppFixtures extends Fixture
             ->setCommentaire('Explications très claires du Dr. Mansouri sur le traitement par gouttières.')
             ->setEstApprouve(true);
         $manager->persist($avis2);
+
+        // 7. Messages instantanés / Mailing interne (Patient <-> Secrétaire <-> Docteurs)
+        $m1 = (new Message())
+            ->setExpediteur($patient1)
+            ->setDestinataire($secretaire)
+            ->setSujet('Confirmation horaire blanchiment')
+            ->setContenu('Bonjour Inès, est-il possible d\'arriver 10 minutes avant mon rendez-vous de blanchiment ?')
+            ->setEstLu(true)
+            ->setCreatedAt(new \DateTimeImmutable('-2 hours'));
+        $manager->persist($m1);
+
+        $m2 = (new Message())
+            ->setExpediteur($secretaire)
+            ->setDestinataire($patient1)
+            ->setParent($m1)
+            ->setSujet('Re: Confirmation horaire blanchiment')
+            ->setContenu('Bonjour Sarah, oui bien sûr ! Nous vous accueillerons dès 14h20 avec plaisir.')
+            ->setEstLu(false)
+            ->setCreatedAt(new \DateTimeImmutable('-1 hour 40 minutes'));
+        $manager->persist($m2);
+
+        $m3 = (new Message())
+            ->setExpediteur($patient1)
+            ->setDestinataire($docteurUsers[2]) // Dr. Claire Moreau
+            ->setSujet('Sensibilité avant séance esthétique')
+            ->setContenu('Bonjour Dr. Moreau, dois-je éviter le café avant le blanchiment au fauteuil ?')
+            ->setEstLu(true)
+            ->setCreatedAt(new \DateTimeImmutable('-1 hour'));
+        $manager->persist($m3);
+
+        $m4 = (new Message())
+            ->setExpediteur($docteurUsers[2])
+            ->setDestinataire($patient1)
+            ->setParent($m3)
+            ->setSujet('Re: Sensibilité avant séance esthétique')
+            ->setContenu('Bonjour Sarah, un brossage doux suffit avant la séance, l\'éviction du café est surtout recommandée pendant les 48h suivantes.')
+            ->setEstLu(false)
+            ->setCreatedAt(new \DateTimeImmutable('-45 minutes'));
+        $manager->persist($m4);
+
+        $m5 = (new Message())
+            ->setExpediteur($secretaire)
+            ->setDestinataire($docteurUsers[1]) // Dr. Karim Mansouri
+            ->setSujet('Nouveau dossier orthodontie')
+            ->setContenu('Bonjour Dr. Mansouri, M. Youssef Trabelsi demande une consultation pour aligneurs 3D.')
+            ->setEstLu(false)
+            ->setCreatedAt(new \DateTimeImmutable('-30 minutes'));
+        $manager->persist($m5);
+
+        $m6 = (new Message())
+            ->setExpediteur($patient2)
+            ->setDestinataire($secretaire)
+            ->setSujet('Devis mutuelle')
+            ->setContenu('Bonjour, pouvez-vous préparer mon devis d\'orthodontie pour ma mutuelle ? Merci !')
+            ->setEstLu(false)
+            ->setCreatedAt(new \DateTimeImmutable('-15 minutes'));
+        $manager->persist($m6);
 
         $manager->flush();
     }

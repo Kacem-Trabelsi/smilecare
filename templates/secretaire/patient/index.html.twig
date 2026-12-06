@@ -4,7 +4,12 @@
 
 {% block body %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <h1 class="h3 fw-bold mb-0">Dossiers patients</h1>
+    <div>
+        <h1 class="h3 fw-bold mb-0">Dossiers patients</h1>
+        {% if pendingCount > 0 %}
+            <small class="text-danger fw-semibold">{{ pendingCount }} compte(s) en attente de validation</small>
+        {% endif %}
+    </div>
     <a href="{{ path('secretaire_patient_new') }}" class="btn btn-cabinet">
         <i class="bi bi-person-plus me-1"></i> Enregistrer un patient
     </a>
@@ -13,12 +18,20 @@
 <div class="card border-0 shadow-sm rounded-4 mb-4">
     <div class="card-body">
         <form method="get" class="row g-2 align-items-end">
-            <div class="col-md-8">
+            <div class="col-md-5">
                 <label for="searchPatient" class="form-label small fw-semibold">Rechercher un patient</label>
                 <input type="text" id="searchPatient" name="q" value="{{ search }}" class="form-control" placeholder="Nom, prénom ou email...">
             </div>
-            <div class="col-md-4 d-flex gap-2">
-                <button type="submit" class="btn btn-cabinet w-100">Rechercher</button>
+            <div class="col-md-4">
+                <label for="statutPatient" class="form-label small fw-semibold">Validation</label>
+                <select id="statutPatient" name="statut" class="form-select">
+                    <option value="">Tous les patients</option>
+                    <option value="pending" {{ statut == 'pending' ? 'selected' : '' }}>En attente de validation</option>
+                    <option value="active" {{ statut == 'active' ? 'selected' : '' }}>Comptes validés</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-cabinet w-100">Filtrer</button>
                 <a href="{{ path('secretaire_patient_index') }}" class="btn btn-outline-secondary">Reset</a>
             </div>
         </form>
@@ -28,12 +41,12 @@
 <div class="card border-0 shadow-sm rounded-4">
     <div class="table-responsive">
         <table class="table align-middle mb-0">
-            <thead class="table-light">
+            <thead>
                 <tr>
                     <th>Patient</th>
                     <th>Email</th>
                     <th>Téléphone</th>
-                    <th>Adresse</th>
+                    <th>Statut</th>
                     <th>RDV</th>
                     <th class="text-end">Actions</th>
                 </tr>
@@ -44,10 +57,22 @@
                         <td class="fw-semibold">{{ patient.nomComplet }}</td>
                         <td class="small">{{ patient.email }}</td>
                         <td class="small">{{ patient.telephone ?: '—' }}</td>
-                        <td class="small">{{ patient.adresse ?: '—' }}</td>
+                        <td>
+                            <span class="badge {{ patient.active ? 'bg-success' : 'bg-warning text-dark' }}">
+                                {{ patient.active ? 'Validé' : 'En attente' }}
+                            </span>
+                        </td>
                         <td><span class="badge bg-secondary">{{ patient.rendezVous|length }}</span></td>
                         <td class="text-end">
-                            <a href="{{ path('secretaire_patient_edit', {id: patient.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            <div class="d-inline-flex gap-2">
+                                <form method="post" action="{{ path('secretaire_patient_validate', {id: patient.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('sec_validate_patient_' ~ patient.id) }}">
+                                    <button type="submit" class="btn btn-sm {{ patient.active ? 'btn-outline-warning' : 'btn-success' }}">
+                                        {{ patient.active ? 'Suspendre' : 'Valider' }}
+                                    </button>
+                                </form>
+                                <a href="{{ path('secretaire_patient_edit', {id: patient.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            </div>
                         </td>
                     </tr>
                 {% else %}

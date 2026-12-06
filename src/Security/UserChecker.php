@@ -16,7 +16,7 @@ class UserChecker implements UserCheckerInterface
         }
 
         if (!$user->isActive()) {
-            throw new CustomUserMessageAccountStatusException('Votre compte a été désactivé par l\'administration du cabinet.');
+            throw new CustomUserMessageAccountStatusException('Votre compte est en attente de validation par le secrétariat ou a été désactivé.');
         }
     }
 

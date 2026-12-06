@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Cabinet Dentaire SmileCare{% endblock %}</title>
+    <script>
+        (function () {
+            var t = localStorage.getItem('smilecare-theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', t);
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -27,7 +33,7 @@
             <div class="collapse navbar-collapse" id="mainNavbar">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
                     <li class="nav-item">
-                        <a class="nav-link {{ app.request.attributes.get('_route') == 'app_home' ? 'active fw-semibold text-teal' : '' }}" href="{{ path('app_home') }}">Accueil</a>
+                        <a class="nav-link {{ app.request.attributes.get('_route') == 'app_home' ? 'active fw-semibold' : '' }}" href="{{ path('app_home') }}">Accueil</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_service' ? 'active fw-semibold' : '' }}" href="{{ path('app_services') }}">Soins & Tarifs</a>
@@ -35,9 +41,24 @@
                     <li class="nav-item">
                         <a class="nav-link {{ app.request.attributes.get('_route') == 'app_equipe' ? 'active fw-semibold' : '' }}" href="{{ path('app_equipe') }}">Notre Équipe</a>
                     </li>
+                    {% if app.user %}
+                        <li class="nav-item">
+                            {% set unread = unread_messages_count() %}
+                            <a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_messagerie' ? 'active fw-semibold' : '' }}" href="{{ path('app_messagerie') }}">
+                                Messagerie
+                                {% if unread > 0 %}
+                                    <span class="badge bg-danger rounded-pill ms-1">{{ unread }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                    {% endif %}
                 </ul>
 
                 <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-secondary theme-toggle-btn" title="Changer de thème">
+                        <i class="bi bi-moon-stars theme-toggle-icon"></i>
+                    </button>
+
                     <a href="{{ path('app_panier_index') }}" class="btn btn-outline-secondary position-relative">
                         <i class="bi bi-bag-heart"></i> Panier
                         {% set count = panier_count() %}
@@ -49,6 +70,11 @@
                     </a>
 
                     {% if app.user %}
+                        {% if is_granted('ROLE_DOCTEUR') %}
+                            <a href="{{ path('docteur_dashboard') }}" class="btn btn-outline-primary">
+                                <i class="bi bi-heart-pulse me-1"></i> Docteur
+                            </a>
+                        {% endif %}
                         {% if is_granted('ROLE_SECRETAIRE') %}
                             <a href="{{ path('secretaire_dashboard') }}" class="btn btn-outline-success">
                                 <i class="bi bi-calendar2-heart me-1"></i> Secrétariat
@@ -56,15 +82,22 @@
                         {% endif %}
                         {% if is_granted('ROLE_ADMIN') %}
                             <a href="{{ path('admin_dashboard') }}" class="btn btn-dark">
-                                <i class="bi bi-speedometer2 me-1"></i> Administration
+                                <i class="bi bi-speedometer2 me-1"></i> Admin
                             </a>
                         {% endif %}
                         <div class="dropdown">
-                            <button class="btn btn-cabinet dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-person-circle me-1"></i> {{ app.user.prenom }}
+                            <button class="btn btn-cabinet dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {% if app.user.photo %}
+                                    <img src="{{ asset('uploads/avatars/' ~ app.user.photo) }}" alt="{{ app.user.prenom }}"
+                                         class="rounded-circle object-fit-cover" style="width: 22px; height: 22px;">
+                                {% else %}
+                                    <i class="bi bi-person-circle"></i>
+                                {% endif %}
+                                <span>{{ app.user.prenom }}</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                <li><a class="dropdown-item" href="{{ path('app_espace_client') }}"><i class="bi bi-person me-2"></i>Mon profil</a></li>
+                                <li><a class="dropdown-item" href="{{ path('app_profil') }}"><i class="bi bi-person-gear me-2"></i>Mon profil & sécurité</a></li>
+                                <li><a class="dropdown-item" href="{{ path('app_messagerie') }}"><i class="bi bi-envelope-paper me-2"></i>Messagerie</a></li>
                                 <li><a class="dropdown-item" href="{{ path('app_espace_client_rdv') }}"><i class="bi bi-calendar-check me-2"></i>Mes rendez-vous</a></li>
                                 <li><a class="dropdown-item" href="{{ path('app_espace_client_factures') }}"><i class="bi bi-receipt me-2"></i>Mes factures</a></li>
                                 <li><a class="dropdown-item" href="{{ path('app_espace_client_avis') }}"><i class="bi bi-star me-2"></i>Mes avis</a></li>
@@ -118,6 +151,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('js/theme.js') }}"></script>
     {% block javascripts %}{% endblock %}
 </body>
 </html>

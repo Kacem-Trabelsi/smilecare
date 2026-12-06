@@ -22,25 +22,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 class EspaceClientController extends AbstractController
 {
-    #[Route('', name: 'app_espace_client', methods: ['GET', 'POST'])]
-    public function profil(Request $request, EntityManagerInterface $em): Response
+    #[Route('', name: 'app_espace_client', methods: ['GET'])]
+    public function profil(): Response
     {
-        /** @var User $user */
-        $user = $this->getUser();
-        $form = $this->createForm(ProfileFormType::class, $user);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->flush();
-            $this->addFlash('success', 'Vos informations personnelles ont été mises à jour.');
-
-            return $this->redirectToRoute('app_espace_client');
-        }
-
-        return $this->render('front/espace_client/profil.html.twig', [
-            'form' => $form,
-            'user' => $user,
-        ]);
+        return $this->redirectToRoute('app_profil');
     }
 
     #[Route('/rendez-vous', name: 'app_espace_client_rdv', methods: ['GET'])]

@@ -4,7 +4,10 @@ security:
 
     role_hierarchy:
         ROLE_SECRETAIRE: ROLE_USER
-        ROLE_ADMIN: ROLE_SECRETAIRE
+        ROLE_DOCTEUR: ROLE_USER
+        ROLE_ADMIN:
+            - ROLE_SECRETAIRE
+            - ROLE_DOCTEUR
 
     providers:
         app_user_provider:
@@ -36,6 +39,9 @@ security:
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/secretaire, roles: ROLE_SECRETAIRE }
+        - { path: ^/docteur, roles: ROLE_DOCTEUR }
+        - { path: ^/messagerie, roles: ROLE_USER }
+        - { path: ^/profil, roles: ROLE_USER }
         - { path: ^/espace-client, roles: ROLE_USER }
         - { path: ^/panier/confirmer, roles: ROLE_USER }
         - { path: ^/avis/nouveau, roles: ROLE_USER }

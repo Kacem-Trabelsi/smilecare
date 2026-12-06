@@ -31,12 +31,13 @@ class RegistrationController extends AbstractController
             $plainPassword = (string) $form->get('plainPassword')->getData();
             $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
             $user->setRoles(['ROLE_USER']);
-            $user->setIsActive(true);
+            // Le compte patient doit être validé par le secrétariat avant la première connexion
+            $user->setIsActive(false);
 
             $entityManager->persist($user);
             $entityManager->flush();
 
-            $this->addFlash('success', 'Votre compte patient a été créé avec succès. Vous pouvez maintenant vous connecter.');
+            $this->addFlash('info', 'Votre inscription a bien été enregistrée ! Votre compte est en attente de validation par le secrétariat du cabinet avant votre première connexion.');
 
             return $this->redirectToRoute('app_login');
         }

@@ -1,0 +1,87 @@
+{% extends 'docteur/base_docteur.html.twig' %}
+
+{% block title %}Espace Docteur — SmileCare{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Bonjour, {{ praticien ? praticien.nomComplet : app.user.nomComplet }}</h1>
+        <small class="text-muted">{{ praticien ? praticien.specialite : 'Praticien du cabinet SmileCare' }}</small>
+    </div>
+    <a href="{{ path('app_messagerie') }}" class="btn btn-cabinet">
+        <i class="bi bi-envelope-paper me-1"></i> Ouvrir la messagerie
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card p-3">
+            <small class="text-muted">Consultations à venir / en attente</small>
+            <div class="h3 fw-bold mb-0 text-primary">{{ countAVenir }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card p-3">
+            <small class="text-muted">Consultations terminées</small>
+            <div class="h3 fw-bold mb-0 text-success">{{ countTermines }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card p-3">
+            <small class="text-muted">Total rendez-vous assignés</small>
+            <div class="h3 fw-bold mb-0">{{ rendezVousList|length }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header py-3">
+        <h2 class="h6 fw-bold mb-0">Planning de mes patients</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Patient</th>
+                    <th>Soin</th>
+                    <th>Date & Heure</th>
+                    <th>Notes patient</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rdv in rendezVousList %}
+                    <tr>
+                        <td class="fw-semibold small">{{ rdv.reference }}</td>
+                        <td>
+                            <div class="fw-medium">{{ rdv.client.nomComplet }}</div>
+                            <small class="text-muted">{{ rdv.client.email }}</small>
+                        </td>
+                        <td>{{ rdv.service.titre }}</td>
+                        <td class="small">{{ rdv.dateHeure|date('d/m/Y H:i') }}</td>
+                        <td class="small text-muted">{{ rdv.notesPatient ?: '—' }}</td>
+                        <td><span class="badge {{ rdv.statutBadgeClass }}">{{ rdv.statutLabel }}</span></td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a href="{{ path('app_messagerie', {with: rdv.client.id}) }}" class="btn btn-sm btn-outline-cabinet">
+                                    <i class="bi bi-chat-dots"></i> Écrire
+                                </a>
+                                {% if rdv.statut == 'confirme' %}
+                                    <form method="post" action="{{ path('docteur_rdv_terminer', {id: rdv.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('doc_terminer_' ~ rdv.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-success">Terminer</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">Aucun rendez-vous ne vous est encore assigné.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

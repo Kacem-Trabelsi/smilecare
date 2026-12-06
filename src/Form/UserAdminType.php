@@ -43,6 +43,7 @@ class UserAdminType extends AbstractType
                 'choices' => [
                     'Patient (Client)' => 'ROLE_USER',
                     'Secrétaire médicale' => 'ROLE_SECRETAIRE',
+                    'Docteur / Praticien' => 'ROLE_DOCTEUR',
                 ],
                 'data' => $options['current_role'],
             ])

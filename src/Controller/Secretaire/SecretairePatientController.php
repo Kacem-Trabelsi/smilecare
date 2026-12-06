@@ -21,11 +21,42 @@ class SecretairePatientController extends AbstractController
     public function index(Request $request, UserRepository $repository): Response
     {
         $q = $request->query->getString('q');
+        $statut = $request->query->getString('statut');
 
         return $this->render('secretaire/patient/index.html.twig', [
-            'patients' => $repository->searchPatients($q !== '' ? $q : null),
+            'patients' => $repository->searchPatients($q !== '' ? $q : null, $statut !== '' ? $statut : null),
             'search' => $q,
+            'statut' => $statut,
+            'pendingCount' => $repository->countPendingPatients(),
         ]);
+    }
+
+    #[Route('/{id}/valider', name: 'secretaire_patient_validate', methods: ['POST'])]
+    public function toggleValidation(User $patient, Request $request, EntityManagerInterface $em): Response
+    {
+        if (!$this->isCsrfTokenValid('sec_validate_patient_' . $patient->getId(), $request->getPayload()->getString('_token'))) {
+            $this->addFlash('danger', 'Jeton CSRF invalide.');
+
+            return $this->redirectToRoute('secretaire_patient_index');
+        }
+
+        if (in_array('ROLE_ADMIN', $patient->getRoles(), true)
+            || in_array('ROLE_SECRETAIRE', $patient->getRoles(), true)
+            || in_array('ROLE_DOCTEUR', $patient->getRoles(), true)) {
+            throw $this->createAccessDeniedException('Action réservée aux comptes patients.');
+        }
+
+        $patient->setIsActive(!$patient->isActive());
+        $em->flush();
+
+        $this->addFlash(
+            'success',
+            $patient->isActive()
+                ? sprintf('Le compte patient de %s a été validé et activé.', $patient->getNomComplet())
+                : sprintf('Le compte patient de %s a été suspendu.', $patient->getNomComplet())
+        );
+
+        return $this->redirectToRoute('secretaire_patient_index');
     }
 
     #[Route('/nouveau', name: 'secretaire_patient_new', methods: ['GET', 'POST'])]
@@ -62,7 +93,9 @@ class SecretairePatientController extends AbstractController
     #[Route('/{id}/modifier', name: 'secretaire_patient_edit', methods: ['GET', 'POST'])]
     public function edit(User $patient, Request $request, EntityManagerInterface $em): Response
     {
-        if (in_array('ROLE_ADMIN', $patient->getRoles(), true) || in_array('ROLE_SECRETAIRE', $patient->getRoles(), true)) {
+        if (in_array('ROLE_ADMIN', $patient->getRoles(), true)
+            || in_array('ROLE_SECRETAIRE', $patient->getRoles(), true)
+            || in_array('ROLE_DOCTEUR', $patient->getRoles(), true)) {
             throw $this->createAccessDeniedException('Vous ne pouvez modifier que les fiches patients.');
         }
 

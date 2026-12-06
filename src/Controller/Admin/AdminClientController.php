@@ -42,7 +42,8 @@ class AdminClientController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $selectedRole = $form->get('roleType')->getData();
-            $client->setRoles($selectedRole === 'ROLE_SECRETAIRE' ? ['ROLE_SECRETAIRE'] : ['ROLE_USER']);
+            $role = in_array($selectedRole, ['ROLE_SECRETAIRE', 'ROLE_DOCTEUR'], true) ? $selectedRole : 'ROLE_USER';
+            $client->setRoles([$role]);
             $plain = (string) $form->get('plainPassword')->getData();
             $client->setPassword($hasher->hashPassword($client, $plain));
 
@@ -68,14 +69,20 @@ class AdminClientController extends AbstractController
         UserPasswordHasherInterface $hasher,
         EntityManagerInterface $em,
     ): Response {
-        $currentRole = in_array('ROLE_SECRETAIRE', $client->getRoles(), true) ? 'ROLE_SECRETAIRE' : 'ROLE_USER';
+        $currentRole = 'ROLE_USER';
+        if (in_array('ROLE_SECRETAIRE', $client->getRoles(), true)) {
+            $currentRole = 'ROLE_SECRETAIRE';
+        } elseif (in_array('ROLE_DOCTEUR', $client->getRoles(), true)) {
+            $currentRole = 'ROLE_DOCTEUR';
+        }
         $form = $this->createForm(UserAdminType::class, $client, ['is_edit' => true, 'current_role' => $currentRole]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             if (!in_array('ROLE_ADMIN', $client->getRoles(), true)) {
                 $selectedRole = $form->get('roleType')->getData();
-                $client->setRoles($selectedRole === 'ROLE_SECRETAIRE' ? ['ROLE_SECRETAIRE'] : ['ROLE_USER']);
+                $role = in_array($selectedRole, ['ROLE_SECRETAIRE', 'ROLE_DOCTEUR'], true) ? $selectedRole : 'ROLE_USER';
+                $client->setRoles([$role]);
             }
             $plain = $form->get('plainPassword')->getData();
             if ($plain !== null && $plain !== '') {

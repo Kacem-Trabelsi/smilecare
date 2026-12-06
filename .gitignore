@@ -15,4 +15,6 @@
 /public/uploads/praticiens/*
 !/public/uploads/praticiens/.gitkeep
 !/public/uploads/praticiens/demo-*.jpg
+/public/uploads/avatars/*
+!/public/uploads/avatars/.gitkeep
 ###< symfony/framework-bundle ###
