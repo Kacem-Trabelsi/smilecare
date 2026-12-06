@@ -1,0 +1,95 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Rendez-vous — Admin{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 fw-bold mb-0">Gestion des rendez-vous</h1>
+    <a href="{{ path('admin_rdv_new') }}" class="btn btn-cabinet">
+        <i class="bi bi-plus-circle me-1"></i> Nouveau rendez-vous
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="q" class="form-label small fw-semibold">Recherche (réf., patient, soin)</label>
+                <input type="text" id="q" name="q" value="{{ search }}" class="form-control" placeholder="Rechercher...">
+            </div>
+            <div class="col-md-4">
+                <label for="statut" class="form-label small fw-semibold">Statut</label>
+                <select id="statut" name="statut" class="form-select">
+                    <option value="">Tous les statuts</option>
+                    {% for label, value in statuts %}
+                        <option value="{{ value }}" {{ statutActuel == value ? 'selected' : '' }}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-cabinet w-100">Filtrer</button>
+                <a href="{{ path('admin_rdv_index') }}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Réf.</th>
+                    <th>Patient</th>
+                    <th>Soin & Praticien</th>
+                    <th>Date & Heure</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rdv in rendezVousList %}
+                    <tr>
+                        <td class="fw-semibold small">{{ rdv.reference }}</td>
+                        <td>
+                            <div class="fw-medium">{{ rdv.client.nomComplet }}</div>
+                            <small class="text-muted">{{ rdv.client.email }}</small>
+                        </td>
+                        <td>
+                            <div>{{ rdv.service.titre }}</div>
+                            <small class="text-muted">{{ rdv.praticien ? rdv.praticien.nomComplet : 'Non assigné' }}</small>
+                        </td>
+                        <td class="small">{{ rdv.dateHeure|date('d/m/Y H:i') }}</td>
+                        <td class="fw-semibold">{{ rdv.prixTotal|number_format(2, ',', ' ') }} €</td>
+                        <td><span class="badge {{ rdv.statutBadgeClass }}">{{ rdv.statutLabel }}</span></td>
+                        <td class="text-end">
+                            <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                                {% if rdv.statut == 'en_attente' %}
+                                    <form method="post" action="{{ path('admin_rdv_statut', {id: rdv.id, statut: 'confirme'}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('statut_rdv_' ~ rdv.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Confirmer + Facturer">Confirmer</button>
+                                    </form>
+                                {% elseif rdv.statut == 'confirme' %}
+                                    <form method="post" action="{{ path('admin_rdv_statut', {id: rdv.id, statut: 'termine'}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('statut_rdv_' ~ rdv.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-success">Terminer</button>
+                                    </form>
+                                {% endif %}
+                                <a href="{{ path('admin_rdv_edit', {id: rdv.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="post" action="{{ path('admin_rdv_delete', {id: rdv.id}) }}"
+                                      onsubmit="return confirm('Supprimer ce rendez-vous ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_rdv_' ~ rdv.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">Aucun rendez-vous trouvé.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

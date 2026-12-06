@@ -1,0 +1,50 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Catégories de soins — Admin{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Catégories de soins</h1>
+    <a href="{{ path('admin_categorie_new') }}" class="btn btn-cabinet">
+        <i class="bi bi-plus-circle me-1"></i> Nouvelle catégorie
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Icône</th>
+                    <th>Nom</th>
+                    <th>Slug</th>
+                    <th>Soins liés</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cat in categories %}
+                    <tr>
+                        <td><i class="bi {{ cat.icone ?: 'bi-heart-pulse' }} fs-5 text-success"></i></td>
+                        <td class="fw-semibold">{{ cat.nom }}</td>
+                        <td class="text-muted small">{{ cat.slug }}</td>
+                        <td><span class="badge bg-secondary">{{ cat.services|length }}</span></td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a href="{{ path('admin_categorie_edit', {id: cat.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="post" action="{{ path('admin_categorie_delete', {id: cat.id}) }}"
+                                      onsubmit="return confirm('Supprimer cette catégorie ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_categorie_' ~ cat.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">Aucune catégorie enregistrée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

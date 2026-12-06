@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Rendez-vous — SmileCare{% endblock %}
+
+{% block body %}
+<div class="row g-4">
+    <div class="col-md-3">
+        {% include 'front/espace_client/_menu.html.twig' %}
+    </div>
+    <div class="col-md-9">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="h4 fw-bold mb-0">Mes rendez-vous</h1>
+                <a href="{{ path('app_services') }}" class="btn btn-sm btn-cabinet">Nouveau rendez-vous</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Référence</th>
+                            <th>Soin</th>
+                            <th>Praticien</th>
+                            <th>Date & Heure</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rdv in rendezVousList %}
+                            <tr>
+                                <td class="fw-semibold small">{{ rdv.reference }}</td>
+                                <td>
+                                    <a href="{{ path('app_service_show', {id: rdv.service.id}) }}" class="text-decoration-none fw-medium">
+                                        {{ rdv.service.titre }}
+                                    </a>
+                                </td>
+                                <td class="small">{{ rdv.praticien ? rdv.praticien.nomComplet : 'À attribuer' }}</td>
+                                <td class="small">{{ rdv.dateHeure|date('d/m/Y H:i') }}</td>
+                                <td class="fw-semibold">{{ rdv.prixTotal|number_format(2, ',', ' ') }} €</td>
+                                <td><span class="badge {{ rdv.statutBadgeClass }}">{{ rdv.statutLabel }}</span></td>
+                                <td>
+                                    {% if rdv.statut in ['en_attente', 'confirme'] %}
+                                        <form method="post" action="{{ path('app_espace_client_rdv_cancel', {id: rdv.id}) }}"
+                                              onsubmit="return confirm('Confirmer l\'annulation de ce rendez-vous ?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('cancel_rdv_' ~ rdv.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-muted small">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Vous n'avez aucun rendez-vous pour le moment.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

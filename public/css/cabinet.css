@@ -1,0 +1,111 @@
+:root {
+    --cabinet-primary: #0f766e;
+    --cabinet-primary-dark: #115e59;
+    --cabinet-accent: #14b8a6;
+    --cabinet-bg: #f8fafc;
+    --cabinet-dark: #0f172a;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--cabinet-bg);
+    color: #1e293b;
+}
+
+.navbar-cabinet {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--cabinet-primary), var(--cabinet-accent));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.btn-cabinet {
+    background-color: var(--cabinet-primary);
+    border-color: var(--cabinet-primary);
+    color: #fff;
+}
+
+.btn-cabinet:hover,
+.btn-cabinet:focus {
+    background-color: var(--cabinet-primary-dark);
+    border-color: var(--cabinet-primary-dark);
+    color: #fff;
+}
+
+.btn-outline-cabinet {
+    color: var(--cabinet-primary);
+    border-color: var(--cabinet-primary);
+}
+
+.btn-outline-cabinet:hover {
+    background-color: var(--cabinet-primary);
+    color: #fff;
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+    color: #fff;
+    border-radius: 1.25rem;
+}
+
+.card-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #e2e8f0;
+}
+
+.card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+}
+
+.service-thumb {
+    height: 200px;
+    object-fit: cover;
+    width: 100%;
+}
+
+.praticien-avatar {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #ccfbf1;
+}
+
+/* Admin Layout */
+.admin-sidebar {
+    min-height: 100vh;
+    background-color: var(--cabinet-dark);
+    color: #cbd5e1;
+}
+
+.admin-sidebar .nav-link {
+    color: #cbd5e1;
+    border-radius: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+}
+
+.admin-sidebar .nav-link:hover,
+.admin-sidebar .nav-link.active {
+    background-color: rgba(20, 184, 166, 0.18);
+    color: #5eead4;
+}
+
+.stat-card {
+    border: none;
+    border-radius: 0.9rem;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}

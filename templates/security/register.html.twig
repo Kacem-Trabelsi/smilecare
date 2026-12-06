@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription Patient — SmileCare{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center py-3">
+    <div class="col-lg-6 col-md-8">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="brand-mark mb-2"><i class="bi bi-person-plus-fill"></i></span>
+                    <h1 class="h4 fw-bold">Créer un compte patient</h1>
+                    <p class="text-muted small">Réservez vos soins dentaires en ligne en quelques clics.</p>
+                </div>
+
+                {{ form_start(registrationForm) }}
+                    <div class="row">
+                        <div class="col-md-6">{{ form_row(registrationForm.prenom) }}</div>
+                        <div class="col-md-6">{{ form_row(registrationForm.nom) }}</div>
+                    </div>
+                    {{ form_row(registrationForm.email) }}
+                    <div class="row">
+                        <div class="col-md-6">{{ form_row(registrationForm.telephone) }}</div>
+                        <div class="col-md-6">{{ form_row(registrationForm.dateNaissance) }}</div>
+                    </div>
+                    {{ form_row(registrationForm.adresse) }}
+                    {{ form_row(registrationForm.plainPassword) }}
+
+                    <button type="submit" class="btn btn-cabinet w-100 py-2 fw-semibold mt-2">
+                        Valider mon inscription
+                    </button>
+                {{ form_end(registrationForm) }}
+
+                <hr class="my-4">
+                <p class="text-center small mb-0">
+                    Déjà inscrit ? <a href="{{ path('app_login') }}" class="fw-semibold text-decoration-none">Se connecter</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Clients / Patients — Admin{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 fw-bold mb-0">Gestion des clients / patients</h1>
+    <a href="{{ path('admin_client_new') }}" class="btn btn-cabinet">
+        <i class="bi bi-person-plus me-1"></i> Nouveau client
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-8">
+                <label for="searchClient" class="form-label small fw-semibold">Rechercher un patient</label>
+                <input type="text" id="searchClient" name="q" value="{{ search }}" class="form-control" placeholder="Nom, prénom ou email...">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-cabinet w-100">Rechercher</button>
+                <a href="{{ path('admin_client_index') }}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Patient</th>
+                    <th>Email</th>
+                    <th>Téléphone</th>
+                    <th>RDV</th>
+                    <th>Compte</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                    <tr>
+                        <td class="fw-semibold">{{ client.nomComplet }}</td>
+                        <td class="small">{{ client.email }}</td>
+                        <td class="small">{{ client.telephone ?: '—' }}</td>
+                        <td><span class="badge bg-secondary">{{ client.rendezVous|length }}</span></td>
+                        <td>
+                            <span class="badge {{ client.active ? 'bg-success' : 'bg-danger' }}">
+                                {{ client.active ? 'Actif' : 'Désactivé' }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <form method="post" action="{{ path('admin_client_toggle', {id: client.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('toggle_client_' ~ client.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">
+                                        {{ client.active ? 'Désactiver' : 'Activer' }}
+                                    </button>
+                                </form>
+                                <a href="{{ path('admin_client_edit', {id: client.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="post" action="{{ path('admin_client_delete', {id: client.id}) }}"
+                                      onsubmit="return confirm('Supprimer ce client et ses données ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_client_' ~ client.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">Aucun client trouvé.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

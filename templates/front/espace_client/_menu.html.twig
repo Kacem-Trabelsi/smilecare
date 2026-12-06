@@ -1,0 +1,18 @@
+<div class="list-group shadow-sm rounded-4 overflow-hidden">
+    <a href="{{ path('app_espace_client') }}"
+       class="list-group-item list-group-item-action {{ app.request.attributes.get('_route') == 'app_espace_client' ? 'active bg-dark border-dark' : '' }}">
+        <i class="bi bi-person me-2"></i> Mon profil
+    </a>
+    <a href="{{ path('app_espace_client_rdv') }}"
+       class="list-group-item list-group-item-action {{ app.request.attributes.get('_route') == 'app_espace_client_rdv' ? 'active bg-dark border-dark' : '' }}">
+        <i class="bi bi-calendar-check me-2"></i> Mes rendez-vous
+    </a>
+    <a href="{{ path('app_espace_client_factures') }}"
+       class="list-group-item list-group-item-action {{ app.request.attributes.get('_route') == 'app_espace_client_factures' ? 'active bg-dark border-dark' : '' }}">
+        <i class="bi bi-receipt me-2"></i> Mes factures
+    </a>
+    <a href="{{ path('app_espace_client_avis') }}"
+       class="list-group-item list-group-item-action {{ app.request.attributes.get('_route') starts with 'app_espace_client_avis' ? 'active bg-dark border-dark' : '' }}">
+        <i class="bi bi-star me-2"></i> Mes avis
+    </a>
+</div>

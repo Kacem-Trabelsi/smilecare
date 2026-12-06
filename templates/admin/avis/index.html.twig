@@ -1,0 +1,59 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Avis patients — Admin{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Modération des avis patients</h1>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Patient</th>
+                    <th>Soin</th>
+                    <th>Note</th>
+                    <th>Commentaire</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for avis in avisList %}
+                    <tr>
+                        <td class="fw-medium">{{ avis.auteur.nomComplet }}</td>
+                        <td class="small">{{ avis.service.titre }}</td>
+                        <td class="text-warning fw-bold">{{ avis.note }}/5</td>
+                        <td class="small">{{ avis.commentaire }}</td>
+                        <td>
+                            <span class="badge {{ avis.estApprouve ? 'bg-success' : 'bg-warning text-dark' }}">
+                                {{ avis.estApprouve ? 'Publié' : 'En attente' }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <form method="post" action="{{ path('admin_avis_toggle', {id: avis.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('toggle_avis_' ~ avis.id) }}">
+                                    <button type="submit" class="btn btn-sm {{ avis.estApprouve ? 'btn-outline-secondary' : 'btn-success' }}">
+                                        {{ avis.estApprouve ? 'Masquer' : 'Approuver' }}
+                                    </button>
+                                </form>
+                                <a href="{{ path('admin_avis_edit', {id: avis.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="post" action="{{ path('admin_avis_delete', {id: avis.id}) }}"
+                                      onsubmit="return confirm('Supprimer cet avis ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_avis_' ~ avis.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">Aucun avis patient.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

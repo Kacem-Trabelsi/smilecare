@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ service.titre }} — SmileCare{% endblock %}
+
+{% block body %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{{ path('app_services') }}">Soins</a></li>
+        <li class="breadcrumb-item active">{{ service.titre }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <img src="{{ service.image ? asset('uploads/services/' ~ service.image) : asset('images/service-default.svg') }}"
+                 class="w-100" style="max-height: 360px; object-fit: cover;" alt="{{ service.titre }}">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <span class="badge bg-success-subtle text-success-emphasis px-3 py-2">{{ service.categorie.nom }}</span>
+                    <span class="text-muted"><i class="bi bi-clock me-1"></i>Durée estimée : {{ service.dureeMinutes }} min</span>
+                </div>
+                <h1 class="h3 fw-bold mb-3">{{ service.titre }}</h1>
+                <p class="text-secondary lh-lg">{{ service.description }}</p>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 border-top mt-4">
+                    <div>
+                        <small class="text-muted d-block">Tarif du soin</small>
+                        <span class="h3 fw-bold text-dark">{{ service.tarif|number_format(2, ',', ' ') }} €</span>
+                    </div>
+                    <form method="post" action="{{ path('app_panier_add', {id: service.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('panier_add_' ~ service.id) }}">
+                        <button type="submit" class="btn btn-outline-cabinet">
+                            <i class="bi bi-bag-plus me-1"></i> Ajouter au panier de soins
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h2 class="h5 fw-bold mb-3">Avis des patients ({{ avisList|length }})</h2>
+
+            {% for avis in avisList %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong>{{ avis.auteur.prenom }} {{ avis.auteur.nom|slice(0, 1) }}.</strong>
+                        <span class="text-warning small">
+                            {% for i in 1..5 %}
+                                <i class="bi {{ i <= avis.note ? 'bi-star-fill' : 'bi-star' }}"></i>
+                            {% endfor %}
+                        </span>
+                    </div>
+                    <p class="mb-1 small text-secondary">{{ avis.commentaire }}</p>
+                    <small class="text-muted">{{ avis.createdAt|date('d/m/Y') }}</small>
+                </div>
+            {% else %}
+                <p class="text-muted small">Aucun avis publié pour ce soin pour le moment.</p>
+            {% endfor %}
+
+            {% if app.user %}
+                <hr>
+                <h3 class="h6 fw-bold mb-3">Donner votre avis sur ce soin</h3>
+                {{ form_start(avisForm, {action: path('app_service_avis', {id: service.id})}) }}
+                    {{ form_row(avisForm.note) }}
+                    {{ form_row(avisForm.commentaire) }}
+                    <button type="submit" class="btn btn-sm btn-cabinet">Publier mon avis</button>
+                {{ form_end(avisForm) }}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 90px;">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-calendar-plus me-2 text-success"></i>Réserver ce soin directement</h2>
+            {% if app.user %}
+                {{ form_start(rdvForm) }}
+                    {{ form_row(rdvForm.praticien) }}
+                    {{ form_row(rdvForm.dateHeure) }}
+                    {{ form_row(rdvForm.notesPatient) }}
+                    <button type="submit" class="btn btn-cabinet w-100 py-2 fw-semibold">
+                        Confirmer la demande de rendez-vous
+                    </button>
+                {{ form_end(rdvForm) }}
+            {% else %}
+                <div class="alert alert-info mb-3">
+                    Connectez-vous pour réserver directement votre créneau en ligne.
+                </div>
+                <a href="{{ path('app_login') }}" class="btn btn-cabinet w-100 mb-2">Se connecter</a>
+                <a href="{{ path('app_register') }}" class="btn btn-outline-cabinet w-100">Créer un compte patient</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

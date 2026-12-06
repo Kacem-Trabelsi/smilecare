@@ -1,0 +1,122 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Panier de Soins — SmileCare{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1"><i class="bi bi-bag-heart me-2 text-success"></i>Mon panier de soins</h1>
+        <p class="text-muted mb-0">Planifiez plusieurs soins dentaires en une seule réservation.</p>
+    </div>
+    <a href="{{ path('app_services') }}" class="btn btn-outline-secondary">Continuer la sélection</a>
+</div>
+
+{% if items is empty %}
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+        <i class="bi bi-bag-x fs-1 text-muted mb-3"></i>
+        <h2 class="h5 fw-bold">Votre panier de soins est vide</h2>
+        <p class="text-muted">Parcourez notre catalogue de soins dentaires pour planifier votre visite.</p>
+        <div>
+            <a href="{{ path('app_services') }}" class="btn btn-cabinet">Voir les soins dentaires</a>
+        </div>
+    </div>
+{% else %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Soin</th>
+                                <th>Tarif unitaire</th>
+                                <th>Quantité / Séances</th>
+                                <th>Sous-total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ item.service.titre }}</div>
+                                        <small class="text-muted">{{ item.service.categorie.nom }} • {{ item.service.dureeMinutes }} min</small>
+                                    </td>
+                                    <td>{{ item.service.tarif|number_format(2, ',', ' ') }} €</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <form method="post" action="{{ path('app_panier_decrement', {id: item.service.id}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('panier_dec_' ~ item.service.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">-</button>
+                                            </form>
+                                            <span class="fw-bold">{{ item.quantite }}</span>
+                                            <form method="post" action="{{ path('app_panier_add', {id: item.service.id}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('panier_add_' ~ item.service.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">+</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                    <td class="fw-bold">{{ item.sousTotal|number_format(2, ',', ' ') }} €</td>
+                                    <td class="text-end">
+                                        <form method="post" action="{{ path('app_panier_remove', {id: item.service.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('panier_rem_' ~ item.service.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Retirer"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+                    <form method="post" action="{{ path('app_panier_clear') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('panier_clear') }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Vider le panier</button>
+                    </form>
+                    <div class="fs-5 fw-bold">Total estimé : {{ total|number_format(2, ',', ' ') }} €</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h2 class="h5 fw-bold mb-3">Finaliser la réservation</h2>
+                {% if app.user %}
+                    <form method="post" action="{{ path('app_panier_checkout') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('panier_checkout') }}">
+
+                        <div class="mb-3">
+                            <label for="praticienId" class="form-label small fw-semibold">Praticien souhaité</label>
+                            <select name="praticien_id" id="praticienId" class="form-select">
+                                <option value="0">Indifférent</option>
+                                {% for p in praticiens %}
+                                    <option value="{{ p.id }}">{{ p.nomComplet }} — {{ p.specialite }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="dateHeure" class="form-label small fw-semibold">Date et heure de début</label>
+                            <input type="datetime-local" id="dateHeure" name="date_heure" class="form-control" required
+                                   min="{{ 'now'|date_modify('+1 hour')|date('Y-m-d\\TH:i') }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="notesPatient" class="form-label small fw-semibold">Notes (optionnel)</label>
+                            <textarea id="notesPatient" name="notes_patient" class="form-control" rows="3"
+                                      placeholder="Allergies, précisions..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-cabinet w-100 py-2 fw-semibold">
+                            Confirmer mes rendez-vous
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info">Connectez-vous pour valider vos rendez-vous.</div>
+                    <a href="{{ path('app_login') }}" class="btn btn-cabinet w-100">Se connecter</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

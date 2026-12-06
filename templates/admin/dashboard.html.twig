@@ -1,0 +1,158 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Tableau de bord Admin — SmileCare{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Tableau de bord & Statistiques</h1>
+        <small class="text-muted">Vue globale du cabinet dentaire SmileCare</small>
+    </div>
+    <a href="{{ path('admin_service_new') }}" class="btn btn-cabinet">
+        <i class="bi bi-plus-circle me-1"></i> Nouveau soin
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">Chiffre d'affaires</small>
+                    <div class="h4 fw-bold mb-0 text-success">{{ revenuTotal|number_format(2, ',', ' ') }} €</div>
+                </div>
+                <i class="bi bi-cash-coin fs-2 text-success opacity-75"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">Rendez-vous en attente</small>
+                    <div class="h4 fw-bold mb-0 text-warning">{{ rdvEnAttente }}</div>
+                    <small class="text-muted">Sur {{ totalRendezVous }} au total</small>
+                </div>
+                <i class="bi bi-calendar-event fs-2 text-warning opacity-75"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">Patients inscrits</small>
+                    <div class="h4 fw-bold mb-0">{{ totalClients }}</div>
+                    <small class="text-muted">{{ totalPraticiens }} praticiens actifs</small>
+                </div>
+                <i class="bi bi-people fs-2 text-primary opacity-75"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted">Soins / Factures impayées</small>
+                    <div class="h4 fw-bold mb-0">{{ totalServices }} <small class="fs-6 text-danger">({{ facturesImpayees }} imp.)</small></div>
+                    <small class="text-muted">{{ avisEnAttente }} avis à modérer</small>
+                </div>
+                <i class="bi bi-clipboard2-pulse fs-2 text-info opacity-75"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Répartition des rendez-vous par statut</h2>
+            <canvas id="statutChart" height="220"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Top soins les plus demandés</h2>
+            <canvas id="servicesChart" height="220"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h2 class="h6 fw-bold mb-0">Dernières demandes de rendez-vous</h2>
+        <a href="{{ path('admin_rdv_index') }}" class="btn btn-sm btn-outline-secondary">Tout voir</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Réf.</th>
+                    <th>Patient</th>
+                    <th>Soin</th>
+                    <th>Date & Heure</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rdv in derniersRdv %}
+                    <tr>
+                        <td class="fw-semibold small">{{ rdv.reference }}</td>
+                        <td>{{ rdv.client.nomComplet }}</td>
+                        <td>{{ rdv.service.titre }}</td>
+                        <td class="small">{{ rdv.dateHeure|date('d/m/Y H:i') }}</td>
+                        <td><span class="badge {{ rdv.statutBadgeClass }}">{{ rdv.statutLabel }}</span></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">Aucun rendez-vous enregistré.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+    const statutCtx = document.getElementById('statutChart');
+    if (statutCtx) {
+        new Chart(statutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['En attente', 'Confirmé', 'Terminé', 'Annulé'],
+                datasets: [{
+                    data: [
+                        {{ statutsCount.en_attente|default(0) }},
+                        {{ statutsCount.confirme|default(0) }},
+                        {{ statutsCount.termine|default(0) }},
+                        {{ statutsCount.annule|default(0) }}
+                    ],
+                    backgroundColor: ['#f59e0b', '#0d6efd', '#198754', '#dc3545']
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+
+    const servicesCtx = document.getElementById('servicesChart');
+    if (servicesCtx) {
+        new Chart(servicesCtx, {
+            type: 'bar',
+            data: {
+                labels: [{% for item in topServices %}'{{ item.titre|e('js') }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+                datasets: [{
+                    label: 'Nombre de rendez-vous',
+                    data: [{% for item in topServices %}{{ item.total }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                    backgroundColor: '#0f766e',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Avis — SmileCare{% endblock %}
+
+{% block body %}
+<div class="row g-4">
+    <div class="col-md-3">
+        {% include 'front/espace_client/_menu.html.twig' %}
+    </div>
+    <div class="col-md-9">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h1 class="h4 fw-bold mb-3">Mes avis publiés</h1>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Soin</th>
+                            <th>Note</th>
+                            <th>Commentaire</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for avis in avisList %}
+                            <tr>
+                                <td class="fw-medium">{{ avis.service.titre }}</td>
+                                <td class="text-warning">{{ avis.note }}/5</td>
+                                <td class="small">{{ avis.commentaire }}</td>
+                                <td>
+                                    <span class="badge {{ avis.estApprouve ? 'bg-success' : 'bg-warning text-dark' }}">
+                                        {{ avis.estApprouve ? 'Publié' : 'En modération' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ path('app_espace_client_avis_edit', {id: avis.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                        <form method="post" action="{{ path('app_espace_client_avis_delete', {id: avis.id}) }}"
+                                              onsubmit="return confirm('Supprimer cet avis ?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_client_avis_' ~ avis.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Vous n'avez pas encore déposé d'avis.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

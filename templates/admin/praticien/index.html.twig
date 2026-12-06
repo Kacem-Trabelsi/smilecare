@@ -1,0 +1,59 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Praticiens — Admin{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Gestion des praticiens</h1>
+    <a href="{{ path('admin_praticien_new') }}" class="btn btn-cabinet">
+        <i class="bi bi-plus-circle me-1"></i> Nouveau praticien
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Photo</th>
+                    <th>Praticien</th>
+                    <th>Spécialité</th>
+                    <th>Contact</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for praticien in praticiens %}
+                    <tr>
+                        <td>
+                            <img src="{{ praticien.photo ? asset('uploads/praticiens/' ~ praticien.photo) : asset('images/praticien-default.svg') }}"
+                                 alt="{{ praticien.nomComplet }}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 50%;">
+                        </td>
+                        <td class="fw-semibold">{{ praticien.nomComplet }}</td>
+                        <td>{{ praticien.specialite }}</td>
+                        <td class="small">{{ praticien.email }}<br>{{ praticien.telephone }}</td>
+                        <td>
+                            <span class="badge {{ praticien.disponible ? 'bg-success' : 'bg-secondary' }}">
+                                {{ praticien.disponible ? 'Actif' : 'Indisponible' }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a href="{{ path('admin_praticien_edit', {id: praticien.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="post" action="{{ path('admin_praticien_delete', {id: praticien.id}) }}"
+                                      onsubmit="return confirm('Supprimer ce praticien ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_praticien_' ~ praticien.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">Aucun praticien enregistré.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

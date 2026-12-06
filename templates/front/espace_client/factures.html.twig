@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Factures — SmileCare{% endblock %}
+
+{% block body %}
+<div class="row g-4">
+    <div class="col-md-3">
+        {% include 'front/espace_client/_menu.html.twig' %}
+    </div>
+    <div class="col-md-9">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h1 class="h4 fw-bold mb-3">Mes factures</h1>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Numéro</th>
+                            <th>Rendez-vous</th>
+                            <th>Soin</th>
+                            <th>Émission</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for facture in factures %}
+                            <tr>
+                                <td class="fw-semibold">{{ facture.numero }}</td>
+                                <td class="small">{{ facture.rendezVous.reference }}</td>
+                                <td class="small">{{ facture.rendezVous.service.titre }}</td>
+                                <td class="small">{{ facture.dateEmission|date('d/m/Y') }}</td>
+                                <td class="fw-bold">{{ facture.montant|number_format(2, ',', ' ') }} €</td>
+                                <td><span class="badge {{ facture.statutBadgeClass }}">{{ facture.statutLabel }}</span></td>
+                                <td>
+                                    {% if facture.statut == 'impayee' %}
+                                        <form method="post" action="{{ path('app_espace_client_facture_pay', {id: facture.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('pay_client_facture_' ~ facture.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-success">Régler en ligne</button>
+                                        </form>
+                                    {% elseif facture.datePaiement %}
+                                        <small class="text-muted">Payée le {{ facture.datePaiement|date('d/m/Y') }}</small>
+                                    {% else %}
+                                        <span class="text-muted small">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Aucune facture disponible pour le moment.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

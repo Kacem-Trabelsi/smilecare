@@ -1,0 +1,20 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Modifier un avis — Admin{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Modifier l'avis de {{ avis.auteur.nomComplet }}</h1>
+    <a href="{{ path('admin_avis_index') }}" class="btn btn-outline-secondary">Retour</a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4" style="max-width: 700px;">
+    {{ form_start(form) }}
+        {{ form_row(form.service) }}
+        {{ form_row(form.note) }}
+        {{ form_row(form.commentaire) }}
+        {{ form_row(form.estApprouve) }}
+        <button type="submit" class="btn btn-cabinet">Enregistrer</button>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

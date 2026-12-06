@@ -1,0 +1,35 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ is_edit ? 'Modifier' : 'Nouveau' }} soin — Admin{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">{{ is_edit ? 'Modifier le soin dentaire' : 'Ajouter un soin dentaire' }}</h1>
+    <a href="{{ path('admin_service_index') }}" class="btn btn-outline-secondary">Retour</a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4" style="max-width: 780px;">
+    {{ form_start(form) }}
+        {{ form_row(form.titre) }}
+        <div class="row">
+            <div class="col-md-6">{{ form_row(form.categorie) }}</div>
+            <div class="col-md-3">{{ form_row(form.tarif) }}</div>
+            <div class="col-md-3">{{ form_row(form.dureeMinutes) }}</div>
+        </div>
+        {{ form_row(form.description) }}
+
+        {% if is_edit and service.image %}
+            <div class="mb-3">
+                <small class="text-muted d-block mb-1">Image actuelle :</small>
+                <img src="{{ asset('uploads/services/' ~ service.image) }}" alt="{{ service.titre }}"
+                     style="height: 90px; border-radius: 8px; object-fit: cover;">
+            </div>
+        {% endif %}
+
+        {{ form_row(form.imageFile) }}
+        {{ form_row(form.isDisponible) }}
+
+        <button type="submit" class="btn btn-cabinet">Enregistrer le soin</button>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

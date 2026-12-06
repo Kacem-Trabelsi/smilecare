@@ -1,0 +1,28 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}{{ is_edit ? 'Modifier' : 'Nouveau' }} rendez-vous — Admin{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">{{ is_edit ? 'Modifier le rendez-vous' : 'Créer un rendez-vous' }}</h1>
+    <a href="{{ path('admin_rdv_index') }}" class="btn btn-outline-secondary">Retour</a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4" style="max-width: 780px;">
+    {{ form_start(form) }}
+        {{ form_row(form.client) }}
+        <div class="row">
+            <div class="col-md-6">{{ form_row(form.service) }}</div>
+            <div class="col-md-6">{{ form_row(form.praticien) }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">{{ form_row(form.dateHeure) }}</div>
+            <div class="col-md-4">{{ form_row(form.statut) }}</div>
+            <div class="col-md-4">{{ form_row(form.prixTotal) }}</div>
+        </div>
+        {{ form_row(form.notesPatient) }}
+
+        <button type="submit" class="btn btn-cabinet">Enregistrer</button>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

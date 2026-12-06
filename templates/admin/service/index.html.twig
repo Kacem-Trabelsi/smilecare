@@ -1,0 +1,61 @@
+{% extends 'admin/base_admin.html.twig' %}
+
+{% block title %}Soins dentaires — Admin{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold mb-0">Gestion des soins dentaires</h1>
+    <a href="{{ path('admin_service_new') }}" class="btn btn-cabinet">
+        <i class="bi bi-plus-circle me-1"></i> Ajouter un soin
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Image</th>
+                    <th>Titre</th>
+                    <th>Catégorie</th>
+                    <th>Tarif</th>
+                    <th>Durée</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in services %}
+                    <tr>
+                        <td>
+                            <img src="{{ service.image ? asset('uploads/services/' ~ service.image) : asset('images/service-default.svg') }}"
+                                 alt="{{ service.titre }}" style="width: 56px; height: 42px; object-fit: cover; border-radius: 6px;">
+                        </td>
+                        <td class="fw-semibold">{{ service.titre }}</td>
+                        <td><span class="badge bg-info-subtle text-info-emphasis">{{ service.categorie.nom }}</span></td>
+                        <td class="fw-semibold">{{ service.tarif|number_format(2, ',', ' ') }} €</td>
+                        <td class="small">{{ service.dureeMinutes }} min</td>
+                        <td>
+                            <span class="badge {{ service.disponible ? 'bg-success' : 'bg-secondary' }}">
+                                {{ service.disponible ? 'Disponible' : 'Masqué' }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a href="{{ path('admin_service_edit', {id: service.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="post" action="{{ path('admin_service_delete', {id: service.id}) }}"
+                                      onsubmit="return confirm('Supprimer ce soin ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_service_' ~ service.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">Aucun soin enregistré.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

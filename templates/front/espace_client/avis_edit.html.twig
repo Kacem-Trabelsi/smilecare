@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier mon avis — SmileCare{% endblock %}
+
+{% block body %}
+<div class="row g-4">
+    <div class="col-md-3">
+        {% include 'front/espace_client/_menu.html.twig' %}
+    </div>
+    <div class="col-md-9">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h1 class="h4 fw-bold mb-3">Modifier votre avis ({{ avis.service.titre }})</h1>
+            {{ form_start(form) }}
+                {{ form_row(form.note) }}
+                {{ form_row(form.commentaire) }}
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-cabinet">Enregistrer</button>
+                    <a href="{{ path('app_espace_client_avis') }}" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Notre Équipe Dentaire — SmileCare{% endblock %}
+
+{% block body %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold">Notre équipe de praticiens</h1>
+    <p class="text-muted">Des chirurgiens-dentistes et spécialistes expérimentés à votre écoute.</p>
+</div>
+
+<div class="row g-4">
+    {% for praticien in praticiens %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-hover h-100 rounded-4 p-4 text-center">
+                <div class="mb-3">
+                    <img src="{{ praticien.photo ? asset('uploads/praticiens/' ~ praticien.photo) : asset('images/praticien-default.svg') }}"
+                         alt="{{ praticien.nomComplet }}" class="praticien-avatar">
+                </div>
+                <h2 class="h5 fw-bold mb-1">{{ praticien.nomComplet }}</h2>
+                <span class="badge bg-info-subtle text-info-emphasis mb-3 align-self-center">{{ praticien.specialite }}</span>
+                <p class="small text-muted flex-grow-1">{{ praticien.bio ?: 'Praticien diplômé, spécialisé dans les soins dentaires modernes et sans douleur.' }}</p>
+                <div class="pt-3 border-top">
+                    <a href="{{ path('app_services') }}" class="btn btn-sm btn-cabinet">Prendre rendez-vous</a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">Aucun praticien disponible actuellement.</div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
