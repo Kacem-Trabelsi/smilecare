@@ -39,8 +39,13 @@
 
                         <div class="mb-3">
                             <label for="inputPassword" class="form-label fw-medium small">Mot de passe</label>
-                            <input type="password" name="_password" id="inputPassword"
-                                   class="form-control" autocomplete="current-password" required>
+                            <div class="input-group">
+                                <input type="password" name="_password" id="inputPassword"
+                                       class="form-control" autocomplete="current-password" required>
+                                <button class="btn btn-outline-secondary" type="button" id="toggleLoginPassword" aria-label="Afficher ou masquer le mot de passe">
+                                    <i class="bi bi-eye" id="toggleLoginPasswordIcon"></i>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="form-check mb-4">
@@ -63,4 +68,27 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    (function () {
+        var btn = document.getElementById('toggleLoginPassword');
+        var pwd = document.getElementById('inputPassword');
+        var icon = document.getElementById('toggleLoginPasswordIcon');
+        if (btn && pwd && icon) {
+            btn.addEventListener('click', function () {
+                var show = pwd.type === 'password';
+                pwd.type = show ? 'text' : 'password';
+                icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+            });
+        }
+        var email = document.getElementById('inputEmail');
+        if (email && email.form) {
+            email.form.addEventListener('submit', function () {
+                email.value = email.value.trim();
+            });
+        }
+    })();
+</script>
 {% endblock %}
