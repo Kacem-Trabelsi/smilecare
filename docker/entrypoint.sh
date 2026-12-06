@@ -26,6 +26,25 @@ fi
 
 MIGRATION_DB_URL="${DATABASE_URL_UNPOOLED:-$RESOLVED_DB_URL}"
 
+append_pg_server_version() {
+    local url="$1"
+    if [ -n "$url" ] && [[ "$url" == postgres* || "$url" == pgsql://* ]] && [[ "$url" != *"serverVersion="* ]]; then
+        if [[ "$url" == *"?"* ]]; then
+            url="${url}&serverVersion=16.0.0"
+        else
+            url="${url}?serverVersion=16.0.0"
+        fi
+    fi
+    printf '%s' "$url"
+}
+
+RESOLVED_DB_URL="$(append_pg_server_version "$RESOLVED_DB_URL")"
+MIGRATION_DB_URL="$(append_pg_server_version "$MIGRATION_DB_URL")"
+
+if [ -n "$RESOLVED_DB_URL" ]; then
+    export DATABASE_URL="$RESOLVED_DB_URL"
+fi
+
 # Écrit .env.local pour que Apache/mod_php et Symfony Dotenv disposent toujours des variables runtime
 {
     echo "APP_ENV=${APP_ENV}"
