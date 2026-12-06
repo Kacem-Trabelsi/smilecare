@@ -152,8 +152,10 @@ class MessagerieController extends AbstractController
                 'id' => $message->getId(),
                 'sujet' => $message->getSujet(),
                 'contenu' => $message->getContenu(),
-                'createdAt' => $message->getCreatedAt()->format('d/m/Y H:i'),
+                'createdAt' => $message->getCreatedAt()->format('H:i'),
+                'fullDate' => $message->getCreatedAt()->format('d/m/Y H:i'),
                 'isMine' => true,
+                'isRead' => false,
                 'senderName' => $currentUser->getNomComplet(),
             ]);
         }
@@ -184,8 +186,10 @@ class MessagerieController extends AbstractController
                 'id' => $m->getId(),
                 'sujet' => $m->getSujet(),
                 'contenu' => $m->getContenu(),
-                'createdAt' => $m->getCreatedAt()->format('d/m/Y H:i'),
+                'createdAt' => $m->getCreatedAt()->format('H:i'),
+                'fullDate' => $m->getCreatedAt()->format('d/m/Y H:i'),
                 'isMine' => $m->getExpediteur() === $currentUser,
+                'isRead' => $m->isEstLu(),
                 'senderName' => $m->getExpediteur()?->getNomComplet() ?? '',
             ];
         }

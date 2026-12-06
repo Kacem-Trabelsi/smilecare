@@ -8,142 +8,201 @@
 
 {% extends baseTemplate %}
 
-{% block title %}Messagerie & Mailing Interne — SmileCare{% endblock %}
+{% block title %}Messagerie — SmileCare{% endblock %}
 
 {% block body %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <div>
-        <h1 class="h3 fw-bold mb-0"><i class="bi bi-envelope-paper-heart me-2 text-success"></i>Messagerie & Mailing</h1>
-        <small class="text-muted">Échanges sécurisés entre patients, docteurs et secrétariat</small>
-    </div>
-    <button type="button" class="btn btn-cabinet" data-bs-toggle="modal" data-bs-target="#newMessageModal">
-        <i class="bi bi-pencil-square me-1"></i> Nouveau message
-    </button>
-</div>
+<div class="messenger-shell row g-0">
+    {# Colonne gauche : Discussions style Messenger #}
+    <div class="col-md-5 col-lg-4 messenger-sidebar">
+        <div class="p-3 pb-2 d-flex justify-content-between align-items-center">
+            <h1 class="h4 fw-bold mb-0">Discussions</h1>
+            <button type="button" class="btn btn-light btn-sm rounded-circle shadow-sm"
+                    style="width: 36px; height: 36px;"
+                    data-bs-toggle="modal" data-bs-target="#newMessageModal" title="Nouveau message">
+                <i class="bi bi-pencil-square text-primary"></i>
+            </button>
+        </div>
 
-<div class="row g-4">
-    <div class="col-lg-4">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-            <div class="card-header py-3 fw-bold small text-uppercase text-muted">
-                Conversations ({{ conversations|length }})
+        <div class="px-3 pb-2">
+            <div class="position-relative">
+                <i class="bi bi-search position-absolute text-muted" style="left: 14px; top: 50%; transform: translateY(-50%); font-size: 0.85rem;"></i>
+                <input type="text" id="messengerSearch" class="form-control messenger-search" placeholder="Rechercher dans Messenger">
             </div>
-            <div class="list-group list-group-flush">
-                {% for conv in conversations %}
-                    {% set contact = conv.interlocuteur %}
-                    {% set isActive = activeInterlocuteur and activeInterlocuteur.id == contact.id %}
-                    <a href="{{ path('app_messagerie', {with: contact.id}) }}"
-                       class="list-group-item list-group-item-action p-3 {{ isActive ? 'active' : '' }}">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div class="d-flex align-items-center gap-2">
-                                {% if contact.photo %}
-                                    <img src="{{ asset('uploads/avatars/' ~ contact.photo) }}" alt="{{ contact.nomComplet }}"
-                                         class="rounded-circle object-fit-cover" style="width: 38px; height: 38px;">
-                                {% else %}
-                                    <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white"
-                                          style="width: 38px; height: 38px; font-size: 0.85rem; background: #0f766e;">
-                                        {{ contact.prenom|slice(0, 1)|upper }}{{ contact.nom|slice(0, 1)|upper }}
-                                    </span>
-                                {% endif %}
-                                <div>
-                                    <div class="fw-semibold small">{{ contact.nomComplet }}</div>
-                                    <span class="badge {{ isActive ? 'bg-light text-dark' : 'bg-secondary-subtle text-secondary-emphasis' }}" style="font-size: 0.68rem;">
-                                        {% if 'ROLE_ADMIN' in contact.roles %}Admin
-                                        {% elseif 'ROLE_SECRETAIRE' in contact.roles %}Secrétaire
-                                        {% elseif 'ROLE_DOCTEUR' in contact.roles %}Docteur
-                                        {% else %}Patient{% endif %}
-                                    </span>
-                                </div>
-                            </div>
-                            {% if conv.nonLus > 0 %}
-                                <span class="badge bg-danger rounded-pill">{{ conv.nonLus }}</span>
+        </div>
+
+        {# Bandeau contacts rapides (En ligne) #}
+        {% if recipients|length > 0 %}
+            <div class="messenger-active-strip">
+                {% for r in recipients %}
+                    <a href="{{ path('app_messagerie', {with: r.id}) }}" class="messenger-story-item" title="{{ r.nomComplet }}">
+                        <span class="messenger-avatar-wrap mb-1">
+                            {% if r.photo %}
+                                <img src="{{ asset('uploads/avatars/' ~ r.photo) }}" alt="{{ r.prenom }}"
+                                     class="rounded-circle object-fit-cover" style="width: 44px; height: 44px;">
+                            {% else %}
+                                <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white"
+                                      style="width: 44px; height: 44px; font-size: 0.85rem; background: linear-gradient(135deg, #0084ff, #0f766e);">
+                                    {{ r.prenom|slice(0, 1)|upper }}{{ r.nom|slice(0, 1)|upper }}
+                                </span>
                             {% endif %}
-                        </div>
-                        <div class="small mt-2 text-truncate {{ isActive ? 'text-white-50' : 'text-muted' }}">
-                            {{ conv.dernierMessage.sujet }} — {{ conv.dernierMessage.contenu }}
-                        </div>
+                            <span class="messenger-online-dot"></span>
+                        </span>
+                        <span class="text-truncate" style="max-width: 58px;">{{ r.prenom }}</span>
                     </a>
-                {% else %}
-                    <div class="p-4 text-center text-muted small">
-                        Aucune conversation pour le moment. Cliquez sur « Nouveau message ».
-                    </div>
                 {% endfor %}
             </div>
+        {% endif %}
+
+        {# Liste des conversations #}
+        <div class="messenger-conv-list" id="messengerConvList">
+            {% for conv in conversations %}
+                {% set contact = conv.interlocuteur %}
+                {% set isActive = activeInterlocuteur and activeInterlocuteur.id == contact.id %}
+                <a href="{{ path('app_messagerie', {with: contact.id}) }}"
+                   class="messenger-conv-item {{ isActive ? 'active' : '' }}"
+                   data-name="{{ contact.nomComplet|lower }}">
+                    <span class="messenger-avatar-wrap flex-shrink-0">
+                        {% if contact.photo %}
+                            <img src="{{ asset('uploads/avatars/' ~ contact.photo) }}" alt="{{ contact.nomComplet }}"
+                                 class="rounded-circle object-fit-cover" style="width: 48px; height: 48px;">
+                        {% else %}
+                            <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white"
+                                  style="width: 48px; height: 48px; font-size: 0.95rem; background: linear-gradient(135deg, #0f766e, #0084ff);">
+                                {{ contact.prenom|slice(0, 1)|upper }}{{ contact.nom|slice(0, 1)|upper }}
+                            </span>
+                        {% endif %}
+                        <span class="messenger-online-dot"></span>
+                    </span>
+
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="{{ conv.nonLus > 0 ? 'fw-bold' : 'fw-semibold' }} text-truncate small">
+                                {{ contact.nomComplet }}
+                            </span>
+                            <small class="text-muted ms-2 flex-shrink-0" style="font-size: 0.7rem;">
+                                {{ conv.dernierMessage.createdAt|date('H:i') }}
+                            </small>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                            <span class="text-truncate {{ conv.nonLus > 0 ? 'fw-semibold text-body' : 'text-muted' }}" style="font-size: 0.8rem;">
+                                {% if conv.dernierMessage.expediteur.id == app.user.id %}Vous : {% endif %}{{ conv.dernierMessage.contenu }}
+                            </span>
+                            {% if conv.nonLus > 0 %}
+                                <span class="badge rounded-pill ms-2" style="background-color: #0084ff; font-size: 0.68rem;">{{ conv.nonLus }}</span>
+                            {% endif %}
+                        </div>
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis mt-1" style="font-size: 0.65rem;">
+                            {% if 'ROLE_ADMIN' in contact.roles %}Admin
+                            {% elseif 'ROLE_SECRETAIRE' in contact.roles %}Secrétaire
+                            {% elseif 'ROLE_DOCTEUR' in contact.roles %}Docteur
+                            {% else %}Patient{% endif %}
+                        </span>
+                    </div>
+                </a>
+            {% else %}
+                <div class="p-4 text-center text-muted small">
+                    Aucune discussion pour le moment. Sélectionnez un contact ci-dessus pour démarrer.
+                </div>
+            {% endfor %}
         </div>
     </div>
 
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm rounded-4 d-flex flex-column" style="min-height: 520px;">
-            {% if activeInterlocuteur %}
-                <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <div class="d-flex align-items-center gap-2">
+    {# Colonne droite : Fil de discussion Messenger #}
+    <div class="col-md-7 col-lg-8 messenger-chat-pane">
+        {% if activeInterlocuteur %}
+            <div class="messenger-chat-header">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="messenger-avatar-wrap">
                         {% if activeInterlocuteur.photo %}
                             <img src="{{ asset('uploads/avatars/' ~ activeInterlocuteur.photo) }}" alt="{{ activeInterlocuteur.nomComplet }}"
-                                 class="rounded-circle object-fit-cover" style="width: 40px; height: 40px;">
+                                 class="rounded-circle object-fit-cover" style="width: 42px; height: 42px;">
                         {% else %}
                             <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white"
-                                  style="width: 40px; height: 40px; background: #0f766e;">
+                                  style="width: 42px; height: 42px; background: linear-gradient(135deg, #0f766e, #0084ff);">
                                 {{ activeInterlocuteur.prenom|slice(0, 1)|upper }}{{ activeInterlocuteur.nom|slice(0, 1)|upper }}
                             </span>
                         {% endif %}
-                        <div>
-                            <div class="fw-bold">{{ activeInterlocuteur.nomComplet }}</div>
-                            <small class="text-muted">{{ activeInterlocuteur.email }}</small>
+                        <span class="messenger-online-dot"></span>
+                    </span>
+                    <div>
+                        <div class="fw-bold lh-sm">{{ activeInterlocuteur.nomComplet }}</div>
+                        <small class="text-success" style="font-size: 0.75rem;">
+                            En ligne •
+                            {% if 'ROLE_ADMIN' in activeInterlocuteur.roles %}Administrateur
+                            {% elseif 'ROLE_SECRETAIRE' in activeInterlocuteur.roles %}Secrétaire médicale
+                            {% elseif 'ROLE_DOCTEUR' in activeInterlocuteur.roles %}Docteur
+                            {% else %}Patient{% endif %}
+                        </small>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="toggleSubjectBtn" title="Ajouter un objet">
+                    <i class="bi bi-tag me-1"></i>Objet
+                </button>
+            </div>
+
+            <div class="messenger-messages" id="chatThread">
+                {% for msg in thread %}
+                    {% set isMine = msg.expediteur.id == app.user.id %}
+                    <div class="messenger-msg-row {{ isMine ? 'mine' : 'other' }} mb-1">
+                        {% if not isMine %}
+                            {% if msg.expediteur.photo %}
+                                <img src="{{ asset('uploads/avatars/' ~ msg.expediteur.photo) }}" alt="{{ msg.expediteur.prenom }}"
+                                     class="rounded-circle object-fit-cover flex-shrink-0" style="width: 28px; height: 28px;">
+                            {% else %}
+                                <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0"
+                                      style="width: 28px; height: 28px; font-size: 0.7rem; background: #0f766e;">
+                                    {{ msg.expediteur.prenom|slice(0, 1)|upper }}
+                                </span>
+                            {% endif %}
+                        {% endif %}
+                        <div class="messenger-bubble" title="{{ msg.createdAt|date('d/m/Y H:i') }}">
+                            {% if msg.sujet and msg.sujet != 'Message instantané' %}
+                                <div class="messenger-topic-chip">{{ msg.sujet }}</div>
+                            {% endif %}
+                            <div style="white-space: pre-line;">{{ msg.contenu }}</div>
                         </div>
                     </div>
-                    <span class="badge bg-success-subtle text-success-emphasis"><i class="bi bi-circle-fill me-1" style="font-size: 0.55rem;"></i>Messagerie instantanée</span>
-                </div>
+                    <div class="small text-muted {{ isMine ? 'text-end' : 'ms-5' }} mb-2" style="font-size: 0.68rem;">
+                        {{ msg.createdAt|date('H:i') }}
+                        {% if isMine and loop.last %}
+                            • {{ msg.estLu ? '✓✓ Vu' : '✓ Envoyé' }}
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="my-auto text-center text-muted">
+                        <div class="mb-2 fs-1"><i class="bi bi-chat-heart text-primary"></i></div>
+                        <div class="fw-semibold">Dites bonjour à {{ activeInterlocuteur.prenom }} !</div>
+                        <small>Vos messages s'affichent instantanément ici.</small>
+                    </div>
+                {% endfor %}
+            </div>
 
-                <div class="card-body flex-grow-1 overflow-auto p-4" id="chatThread" style="max-height: 420px;">
-                    {% for msg in thread %}
-                        {% set isMine = msg.expediteur.id == app.user.id %}
-                        <div class="d-flex flex-column {{ isMine ? 'align-items-end' : 'align-items-start' }} mb-3">
-                            <div class="p-3 rounded-4 shadow-sm {{ isMine ? 'chat-bubble-mine' : 'chat-bubble-other' }}" style="max-width: 78%;">
-                                <div class="fw-semibold small mb-1 opacity-75">{{ msg.sujet }}</div>
-                                <div style="white-space: pre-line;">{{ msg.contenu }}</div>
-                            </div>
-                            <small class="text-muted mt-1" style="font-size: 0.72rem;">
-                                {{ msg.expediteur.prenom }} • {{ msg.createdAt|date('d/m/Y H:i') }}
-                            </small>
-                        </div>
-                    {% else %}
-                        <p class="text-center text-muted my-5">Démarrez la conversation avec {{ activeInterlocuteur.nomComplet }}.</p>
-                    {% endfor %}
-                </div>
-
-                <div class="card-footer p-3">
-                    <form id="instantChatForm" method="post" action="{{ path('app_messagerie_send') }}" class="row g-2 align-items-center">
-                        <input type="hidden" name="_token" value="{{ csrf_token('send_message') }}">
-                        <input type="hidden" name="destinataire_id" value="{{ activeInterlocuteur.id }}">
-                        <div class="col-md-4">
-                            <input type="text" name="sujet" class="form-control form-control-sm" placeholder="Objet (ex: Suivi RDV)"
-                                   value="{{ thread|last ? 'Re: ' ~ thread|last.sujet : 'Message instantané' }}" maxlength="180" required>
-                        </div>
-                        <div class="col-md-6">
-                            <input type="text" name="contenu" id="chatInput" class="form-control" placeholder="Écrire un message instantané..." maxlength="4000" required>
-                        </div>
-                        <div class="col-md-2">
-                            <button type="submit" class="btn btn-cabinet w-100">
-                                <i class="bi bi-send-fill"></i> Envoyer
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            {% else %}
-                <div class="card-body d-flex flex-column justify-content-center align-items-center text-center p-5">
-                    <i class="bi bi-chat-dots fs-1 text-muted mb-3"></i>
-                    <h2 class="h5 fw-bold">Sélectionnez une conversation</h2>
-                    <p class="text-muted small mb-3">Ou démarrez un nouvel échange avec un patient, un docteur ou le secrétariat.</p>
-                    <button type="button" class="btn btn-cabinet" data-bs-toggle="modal" data-bs-target="#newMessageModal">
-                        Démarrer une conversation
-                    </button>
-                </div>
-            {% endif %}
-        </div>
+            <form id="instantChatForm" method="post" action="{{ path('app_messagerie_send') }}" class="messenger-composer">
+                <input type="hidden" name="_token" value="{{ csrf_token('send_message') }}">
+                <input type="hidden" name="destinataire_id" value="{{ activeInterlocuteur.id }}">
+                <input type="text" name="sujet" id="chatSubjectInput" class="form-control messenger-pill-input d-none"
+                       style="max-width: 200px;" placeholder="Objet (optionnel)" value="Message instantané" maxlength="180">
+                <input type="text" name="contenu" id="chatInput" class="form-control messenger-pill-input flex-grow-1"
+                       placeholder="Aa — Écrire un message..." maxlength="4000" required autocomplete="off">
+                <button type="submit" class="messenger-send-btn" title="Envoyer">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </form>
+        {% else %}
+            <div class="my-auto text-center p-5 text-muted">
+                <i class="bi bi-messenger fs-1 text-primary mb-3 d-block"></i>
+                <h2 class="h5 fw-bold text-body">Bienvenue dans Messenger SmileCare</h2>
+                <p class="small mb-3">Choisissez un contact à gauche ou cliquez sur « Nouveau message » pour discuter avec votre médecin ou le secrétariat.</p>
+                <button type="button" class="btn btn-cabinet rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#newMessageModal">
+                    Démarrer une discussion
+                </button>
+            </div>
+        {% endif %}
     </div>
 </div>
 
 <div class="modal fade" id="newMessageModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content rounded-4">
             <form method="post" action="{{ path('app_messagerie_send') }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('send_message') }}">
@@ -153,8 +212,8 @@
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label for="destinataireSelect" class="form-label small fw-semibold">Destinataire</label>
-                        <select name="destinataire_id" id="destinataireSelect" class="form-select" required>
+                        <label for="destinataireSelect" class="form-label small fw-semibold">À :</label>
+                        <select name="destinataire_id" id="destinataireSelect" class="form-select rounded-3" required>
                             <option value="">-- Choisir un destinataire --</option>
                             {% for r in recipients %}
                                 <option value="{{ r.id }}">
@@ -166,16 +225,16 @@
                     </div>
                     <div class="mb-3">
                         <label for="newSujet" class="form-label small fw-semibold">Objet</label>
-                        <input type="text" id="newSujet" name="sujet" class="form-control" placeholder="Ex: Demande de renseignement" required maxlength="180">
+                        <input type="text" id="newSujet" name="sujet" class="form-control rounded-3" value="Message instantané" required maxlength="180">
                     </div>
                     <div class="mb-3">
                         <label for="newContenu" class="form-label small fw-semibold">Message</label>
-                        <textarea id="newContenu" name="contenu" class="form-control" rows="4" placeholder="Votre message..." required maxlength="4000"></textarea>
+                        <textarea id="newContenu" name="contenu" class="form-control rounded-3" rows="3" placeholder="Votre message..." required maxlength="4000"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-cabinet">Envoyer</button>
+                    <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-cabinet rounded-pill px-4">Envoyer</button>
                 </div>
             </form>
         </div>
@@ -184,54 +243,101 @@
 {% endblock %}
 
 {% block javascripts %}
-{% if activeInterlocuteur %}
 <script>
     (function () {
+        const searchInput = document.getElementById('messengerSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                const q = searchInput.value.trim().toLowerCase();
+                document.querySelectorAll('#messengerConvList .messenger-conv-item').forEach(function (item) {
+                    const name = item.getAttribute('data-name') || '';
+                    item.style.display = name.indexOf(q) !== -1 ? 'flex' : 'none';
+                });
+            });
+        }
+
+        const toggleSubjectBtn = document.getElementById('toggleSubjectBtn');
+        const subjectInput = document.getElementById('chatSubjectInput');
+        if (toggleSubjectBtn && subjectInput) {
+            toggleSubjectBtn.addEventListener('click', function () {
+                subjectInput.classList.toggle('d-none');
+                if (!subjectInput.classList.contains('d-none')) {
+                    subjectInput.focus();
+                }
+            });
+        }
+
         const threadEl = document.getElementById('chatThread');
         const form = document.getElementById('instantChatForm');
         const input = document.getElementById('chatInput');
         if (!threadEl || !form) return;
 
         threadEl.scrollTop = threadEl.scrollHeight;
+        let lastHash = '';
 
         function renderMessages(messages) {
+            const hash = JSON.stringify(messages.map(m => [m.id, m.isRead]));
+            if (hash === lastHash) return;
+            lastHash = hash;
+
+            const wasAtBottom = threadEl.scrollHeight - threadEl.scrollTop - threadEl.clientHeight < 60;
             threadEl.innerHTML = '';
+
             if (!messages.length) {
-                const empty = document.createElement('p');
-                empty.className = 'text-center text-muted my-5';
-                empty.textContent = 'Démarrez la conversation.';
+                const empty = document.createElement('div');
+                empty.className = 'my-auto text-center text-muted';
+                empty.textContent = 'Démarrez la discussion.';
                 threadEl.appendChild(empty);
                 return;
             }
-            messages.forEach(function (m) {
-                const wrap = document.createElement('div');
-                wrap.className = 'd-flex flex-column ' + (m.isMine ? 'align-items-end' : 'align-items-start') + ' mb-3';
+
+            messages.forEach(function (m, idx) {
+                const row = document.createElement('div');
+                row.className = 'messenger-msg-row ' + (m.isMine ? 'mine' : 'other') + ' mb-1';
+
+                if (!m.isMine) {
+                    const av = document.createElement('span');
+                    av.className = 'rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0';
+                    av.style.width = '28px';
+                    av.style.height = '28px';
+                    av.style.fontSize = '0.7rem';
+                    av.style.background = '#0f766e';
+                    av.textContent = (m.senderName || 'U').charAt(0).toUpperCase();
+                    row.appendChild(av);
+                }
 
                 const bubble = document.createElement('div');
-                bubble.className = 'p-3 rounded-4 shadow-sm ' + (m.isMine ? 'chat-bubble-mine' : 'chat-bubble-other');
-                bubble.style.maxWidth = '78%';
+                bubble.className = 'messenger-bubble';
+                bubble.title = m.fullDate || m.createdAt;
 
-                const subj = document.createElement('div');
-                subj.className = 'fw-semibold small mb-1 opacity-75';
-                subj.textContent = m.sujet;
+                if (m.sujet && m.sujet !== 'Message instantané') {
+                    const chip = document.createElement('div');
+                    chip.className = 'messenger-topic-chip';
+                    chip.textContent = m.sujet;
+                    bubble.appendChild(chip);
+                }
 
                 const body = document.createElement('div');
                 body.style.whiteSpace = 'pre-line';
                 body.textContent = m.contenu;
-
-                bubble.appendChild(subj);
                 bubble.appendChild(body);
+                row.appendChild(bubble);
+                threadEl.appendChild(row);
 
-                const meta = document.createElement('small');
-                meta.className = 'text-muted mt-1';
-                meta.style.fontSize = '0.72rem';
-                meta.textContent = m.senderName + ' • ' + m.createdAt;
-
-                wrap.appendChild(bubble);
-                wrap.appendChild(meta);
-                threadEl.appendChild(wrap);
+                const meta = document.createElement('div');
+                meta.className = 'small text-muted ' + (m.isMine ? 'text-end' : 'ms-5') + ' mb-2';
+                meta.style.fontSize = '0.68rem';
+                let metaTxt = m.createdAt;
+                if (m.isMine && idx === messages.length - 1) {
+                    metaTxt += ' • ' + (m.isRead ? '✓✓ Vu' : '✓ Envoyé');
+                }
+                meta.textContent = metaTxt;
+                threadEl.appendChild(meta);
             });
-            threadEl.scrollTop = threadEl.scrollHeight;
+
+            if (wasAtBottom) {
+                threadEl.scrollTop = threadEl.scrollHeight;
+            }
         }
 
         form.addEventListener('submit', function (e) {
@@ -247,6 +353,7 @@
             .then(function (data) {
                 if (data && !data.error) {
                     input.value = '';
+                    lastHash = '';
                     pollMessages();
                 }
             });
@@ -264,8 +371,7 @@
             });
         }
 
-        setInterval(pollMessages, 4000);
+        setInterval(pollMessages, 3000);
     })();
 </script>
-{% endif %}
 {% endblock %}
