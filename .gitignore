@@ -9,6 +9,9 @@
 /vendor/
 /public/uploads/*
 !/public/uploads/.gitkeep
+!/public/uploads/services/
+!/public/uploads/praticiens/
+!/public/uploads/avatars/
 /public/uploads/services/*
 !/public/uploads/services/.gitkeep
 !/public/uploads/services/demo-*.jpg
