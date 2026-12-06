@@ -24,13 +24,15 @@ elif [ -n "$DATABASE_URL_UNPOOLED" ]; then
     RESOLVED_DB_URL="$DATABASE_URL_UNPOOLED"
 fi
 
+MIGRATION_DB_URL="${DATABASE_URL_UNPOOLED:-$RESOLVED_DB_URL}"
+
 # Écrit .env.local pour que Apache/mod_php et Symfony Dotenv disposent toujours des variables runtime
 {
     echo "APP_ENV=${APP_ENV}"
     echo "APP_DEBUG=${APP_DEBUG}"
-    echo "APP_SECRET=${APP_SECRET}"
+    echo "APP_SECRET='${APP_SECRET}'"
     if [ -n "$RESOLVED_DB_URL" ]; then
-        echo "DATABASE_URL=\"${RESOLVED_DB_URL}\""
+        echo "DATABASE_URL='${RESOLVED_DB_URL}'"
     else
         echo "[WARN] Aucune variable DATABASE_URL/POSTGRES_URL distante détectée !" >&2
     fi
@@ -44,10 +46,9 @@ mkdir -p /var/www/html/var/cache /var/www/html/var/log \
 php /var/www/html/bin/console cache:clear --env="${APP_ENV}" --no-debug || true
 php /var/www/html/bin/console cache:warmup --env="${APP_ENV}" --no-debug || true
 
-if [ -n "$RESOLVED_DB_URL" ]; then
-    export DATABASE_URL="$RESOLVED_DB_URL"
-    php /var/www/html/bin/console doctrine:schema:update --force --no-interaction || echo "[ERR] schema:update failed" >&2
-    php /var/www/html/bin/console app:seed-if-empty --no-interaction || echo "[ERR] seed-if-empty failed" >&2
+if [ -n "$MIGRATION_DB_URL" ]; then
+    DATABASE_URL="$MIGRATION_DB_URL" php /var/www/html/bin/console doctrine:schema:update --force --no-interaction || echo "[ERR] schema:update failed" >&2
+    DATABASE_URL="$MIGRATION_DB_URL" php /var/www/html/bin/console app:seed-if-empty --no-interaction || echo "[ERR] seed-if-empty failed" >&2
 fi
 
 # Toujours réappliquer les droits www-data APRÈS les commandes console exécutées en root
