@@ -18,19 +18,16 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class RendezVousAdminType extends AbstractType
 {
+    public function __construct(private readonly UserRepository $userRepository)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('client', EntityType::class, [
                 'class' => User::class,
-                'query_builder' => fn (UserRepository $repo) => $repo->createQueryBuilder('u')
-                    ->andWhere('u.roles NOT LIKE :adminRole')
-                    ->andWhere('u.roles NOT LIKE :secRole')
-                    ->andWhere('u.roles NOT LIKE :docRole')
-                    ->setParameter('adminRole', '%ROLE_ADMIN%')
-                    ->setParameter('secRole', '%ROLE_SECRETAIRE%')
-                    ->setParameter('docRole', '%ROLE_DOCTEUR%')
-                    ->orderBy('u.nom', 'ASC'),
+                'choices' => $this->userRepository->searchPatients(),
                 'choice_label' => fn (User $u) => $u->getNomComplet() . ' (' . $u->getEmail() . ')',
                 'label' => 'Patient',
             ])

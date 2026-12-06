@@ -5,8 +5,9 @@ framework:
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 
-    #esi: true
-    #fragments: true
+    # Nécessaire derrière le reverse proxy HTTPS de Vercel
+    trusted_proxies: '127.0.0.1,REMOTE_ADDR,PRIVATE_SUBNETS'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
 
 when@test:
     framework:

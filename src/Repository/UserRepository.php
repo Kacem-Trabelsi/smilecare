@@ -30,27 +30,26 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
+    private function isPurePatient(User $user): bool
+    {
+        $roles = $user->getRoles();
+
+        return !in_array('ROLE_ADMIN', $roles, true)
+            && !in_array('ROLE_SECRETAIRE', $roles, true)
+            && !in_array('ROLE_DOCTEUR', $roles, true);
+    }
+
     /**
-     * Liste des patients uniquement (exclut admin, secrétaire et docteur).
-     *
      * @return User[]
      */
-    public function searchPatients(?string $query = null, ?string $statut = null): array
+    private function findMatchingUsers(?string $query = null, bool $orderByActiveFirst = false): array
     {
-        $qb = $this->createQueryBuilder('u')
-            ->andWhere('u.roles NOT LIKE :adminRole')
-            ->andWhere('u.roles NOT LIKE :secretaireRole')
-            ->andWhere('u.roles NOT LIKE :docteurRole')
-            ->setParameter('adminRole', '%ROLE_ADMIN%')
-            ->setParameter('secretaireRole', '%ROLE_SECRETAIRE%')
-            ->setParameter('docteurRole', '%ROLE_DOCTEUR%')
-            ->orderBy('u.isActive', 'ASC')
-            ->addOrderBy('u.createdAt', 'DESC');
+        $qb = $this->createQueryBuilder('u');
 
-        if ($statut === 'pending') {
-            $qb->andWhere('u.isActive = :active')->setParameter('active', false);
-        } elseif ($statut === 'active') {
-            $qb->andWhere('u.isActive = :active')->setParameter('active', true);
+        if ($orderByActiveFirst) {
+            $qb->orderBy('u.isActive', 'ASC')->addOrderBy('u.createdAt', 'DESC');
+        } else {
+            $qb->orderBy('u.createdAt', 'DESC');
         }
 
         if ($query !== null && trim($query) !== '') {
@@ -60,6 +59,30 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Liste des patients uniquement (compatible MySQL & PostgreSQL).
+     *
+     * @return User[]
+     */
+    public function searchPatients(?string $query = null, ?string $statut = null): array
+    {
+        $users = $this->findMatchingUsers($query, true);
+
+        return array_values(array_filter($users, function (User $user) use ($statut): bool {
+            if (!$this->isPurePatient($user)) {
+                return false;
+            }
+            if ($statut === 'pending') {
+                return !$user->isActive();
+            }
+            if ($statut === 'active') {
+                return $user->isActive();
+            }
+
+            return true;
+        }));
     }
 
     /**
@@ -69,90 +92,68 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
      */
     public function searchClientsAndSecretaires(?string $query = null, ?string $roleFilter = null): array
     {
-        $qb = $this->createQueryBuilder('u')
-            ->andWhere('u.roles NOT LIKE :adminRole')
-            ->setParameter('adminRole', '%ROLE_ADMIN%')
-            ->orderBy('u.createdAt', 'DESC');
+        $users = $this->findMatchingUsers($query, false);
 
-        if ($roleFilter === 'ROLE_SECRETAIRE') {
-            $qb->andWhere('u.roles LIKE :secRole')
-               ->setParameter('secRole', '%ROLE_SECRETAIRE%');
-        } elseif ($roleFilter === 'ROLE_DOCTEUR') {
-            $qb->andWhere('u.roles LIKE :docRole')
-               ->setParameter('docRole', '%ROLE_DOCTEUR%');
-        } elseif ($roleFilter === 'ROLE_USER') {
-            $qb->andWhere('u.roles NOT LIKE :secRole')
-               ->andWhere('u.roles NOT LIKE :docRole')
-               ->setParameter('secRole', '%ROLE_SECRETAIRE%')
-               ->setParameter('docRole', '%ROLE_DOCTEUR%');
-        }
+        return array_values(array_filter($users, function (User $user) use ($roleFilter): bool {
+            $roles = $user->getRoles();
+            if (in_array('ROLE_ADMIN', $roles, true)) {
+                return false;
+            }
 
-        if ($query !== null && trim($query) !== '') {
-            $term = '%' . mb_strtolower(trim($query)) . '%';
-            $qb->andWhere('LOWER(u.nom) LIKE :term OR LOWER(u.prenom) LIKE :term OR LOWER(u.email) LIKE :term')
-               ->setParameter('term', $term);
-        }
+            if ($roleFilter === 'ROLE_SECRETAIRE') {
+                return in_array('ROLE_SECRETAIRE', $roles, true);
+            }
+            if ($roleFilter === 'ROLE_DOCTEUR') {
+                return in_array('ROLE_DOCTEUR', $roles, true);
+            }
+            if ($roleFilter === 'ROLE_USER') {
+                return $this->isPurePatient($user);
+            }
 
-        return $qb->getQuery()->getResult();
+            return true;
+        }));
     }
 
     public function countClients(): int
     {
-        return (int) $this->createQueryBuilder('u')
-            ->select('COUNT(u.id)')
-            ->andWhere('u.roles NOT LIKE :adminRole')
-            ->andWhere('u.roles NOT LIKE :secretaireRole')
-            ->andWhere('u.roles NOT LIKE :docteurRole')
-            ->setParameter('adminRole', '%ROLE_ADMIN%')
-            ->setParameter('secretaireRole', '%ROLE_SECRETAIRE%')
-            ->setParameter('docteurRole', '%ROLE_DOCTEUR%')
-            ->getQuery()
-            ->getSingleScalarResult();
+        return count($this->searchPatients());
     }
 
     public function countPendingPatients(): int
     {
-        return (int) $this->createQueryBuilder('u')
-            ->select('COUNT(u.id)')
-            ->andWhere('u.isActive = :active')
-            ->andWhere('u.roles NOT LIKE :adminRole')
-            ->andWhere('u.roles NOT LIKE :secretaireRole')
-            ->andWhere('u.roles NOT LIKE :docteurRole')
-            ->setParameter('active', false)
-            ->setParameter('adminRole', '%ROLE_ADMIN%')
-            ->setParameter('secretaireRole', '%ROLE_SECRETAIRE%')
-            ->setParameter('docteurRole', '%ROLE_DOCTEUR%')
-            ->getQuery()
-            ->getSingleScalarResult();
+        return count($this->searchPatients(null, 'pending'));
     }
 
     /**
      * Destinataires autorisés dans la messagerie interne.
-     * - Un patient peut écrire aux docteurs et aux secrétaires.
-     * - Un docteur, secrétaire ou admin peut écrire aux patients, docteurs et secrétaires.
      *
      * @return User[]
      */
     public function findMessagingRecipients(User $currentUser): array
     {
-        $qb = $this->createQueryBuilder('u')
+        $users = $this->createQueryBuilder('u')
             ->andWhere('u != :me')
             ->andWhere('u.isActive = :active')
             ->setParameter('me', $currentUser)
             ->setParameter('active', true)
-            ->orderBy('u.nom', 'ASC');
+            ->orderBy('u.nom', 'ASC')
+            ->getQuery()
+            ->getResult();
 
-        $roles = $currentUser->getRoles();
-        $isStaff = in_array('ROLE_ADMIN', $roles, true)
-            || in_array('ROLE_SECRETAIRE', $roles, true)
-            || in_array('ROLE_DOCTEUR', $roles, true);
+        $myRoles = $currentUser->getRoles();
+        $isStaff = in_array('ROLE_ADMIN', $myRoles, true)
+            || in_array('ROLE_SECRETAIRE', $myRoles, true)
+            || in_array('ROLE_DOCTEUR', $myRoles, true);
 
-        if (!$isStaff) {
-            $qb->andWhere('u.roles LIKE :docRole OR u.roles LIKE :secRole')
-               ->setParameter('docRole', '%ROLE_DOCTEUR%')
-               ->setParameter('secRole', '%ROLE_SECRETAIRE%');
+        if ($isStaff) {
+            return $users;
         }
 
-        return $qb->getQuery()->getResult();
+        return array_values(array_filter($users, function (User $user): bool {
+            $roles = $user->getRoles();
+
+            return in_array('ROLE_DOCTEUR', $roles, true)
+                || in_array('ROLE_SECRETAIRE', $roles, true);
+        }));
     }
 }
