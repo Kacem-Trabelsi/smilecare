@@ -7,8 +7,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libicu-dev \
         libzip-dev \
     && docker-php-ext-install pdo_mysql pdo_pgsql intl zip opcache \
-    && a2enmod rewrite headers \
+    && a2enmod rewrite headers env \
     && rm -rf /var/lib/apt/lists/*
+
+RUN { \
+        echo 'variables_order = "EGPCS"'; \
+        echo 'expose_php = Off'; \
+        echo 'memory_limit = 256M'; \
+    } > /usr/local/etc/php/conf.d/vercel.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
